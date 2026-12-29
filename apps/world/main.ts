@@ -1,0 +1,582 @@
+import { autoTerrain } from "./auto-terrain.ts";
+import {
+  attachTerrain,
+  sample,
+  terrainStats,
+} from "../../packages/world-sdk/terrain.ts";
+import { atlas } from "./atlas.ts";
+import {
+  overlaps,
+  addition,
+  replaceBaseline,
+} from "../../packages/world-sdk/world.ts";
+import type { Point } from "../../packages/world-sdk/places.ts";
+import "leaflet/dist/leaflet.css";
+import { picker } from "./picker.ts";
+import { strToU8, zipSync } from "fflate";
+import {
+  check,
+  dimensions,
+  draft,
+  kinds,
+  zones,
+  type Layout,
+  type Place,
+  type Street,
+  type Feature,
+} from "../../packages/world-sdk/places.ts";
+import { readLocation } from "../../packages/world-sdk/location.ts";
+import { viewer } from "../../packages/world-sdk/render.ts";
+
+const el = (id: string) => document.getElementById(id)!;
+const select = (id: string) => el(id) as HTMLSelectElement;
+const places = select("places"),
+  kind = select("kind"),
+  panel = el("tools");
+const dialog = document.querySelector("dialog")!,
+  form = document.querySelector("form")!;
+const output = document.querySelector("output")!;
+const streets = new Map<string, Street>();
+const prefix = "buildng:draft:";
+let active: Street;
+let timer = 0;
+function message(text: string) {
+  clearTimeout(timer);
+  output.textContent = text;
+  timer = window.setTimeout(() => (output.textContent = ""), 5000);
+}
+function register(key: string, street: Street) {
+  check(street);
+  const p = street.place;
+  streets.set(key, street);
+  places.add(
+    new Option(p.name + (key.startsWith(prefix) ? " · Local" : ""), key),
+  );
+}
+
+function start() {
+  const manifests = import.meta.glob<Place>("/world/*/*/*/*/place.json", {
+    eager: true,
+    import: "default",
+  });
+  const layouts = import.meta.glob<Layout>("/world/*/*/*/*/base/layout.json", {
+    eager: true,
+    import: "default",
+  });
+  for (const [path, place] of Object.entries(manifests)) {
+    const layout = layouts[path.replace("place.json", "base/layout.json")];
+    if (!layout) continue;
+    try {
+      if (path !== "/world/" + place.id + "/place.json")
+        throw Error("Place ID must match folder.");
+      register(place.id, { place, layout });
+    } catch (e) {
+      message(path + " " + e);
+    }
+  }
+  for (const [key, item] of streets) {
+    const saved = localStorage.getItem("buildng:revision:" + key);
+    if (!saved || item.layout.type !== "area") continue;
+    try {
+      const revision: Street = JSON.parse(saved);
+      check(revision);
+      if (revision.layout.type !== "area" || revision.place.id !== key)
+        continue;
+      replaceBaseline(item.layout, revision.layout);
+      if (!revision.layout.terrain && item.layout.terrain)
+        attachTerrain(revision, item.layout.terrain);
+      streets.set(key, revision);
+    } catch {
+      message("Ignored incompatible local revision for " + item.place.name);
+    }
+  }
+  for (const key of Object.keys(localStorage).filter((k) =>
+    k.startsWith(prefix),
+  )) {
+    try {
+      register(key, JSON.parse(localStorage.getItem(key)!));
+    } catch {
+      message("Could not read saved draft " + key);
+    }
+  }
+  let proposed = false;
+  const world = viewer(document.querySelector("canvas")!, (along, offset) => {
+    const { layout } = active;
+    if (layout.type === "area") {
+      if (!proposed || !select("addition").value) return;
+      try {
+        const obj = addition(layout, select("addition").value, offset, -along);
+        (layout.proposal ??= []).push(obj);
+        save();
+      } catch (e) {
+        message(String(e));
+      }
+      return;
+    }
+    if (panel.hidden || !kind.value) return;
+    if (
+      along < 0 ||
+      along > dimensions(layout).length ||
+      Math.abs(offset) > 60
+    ) {
+      message("Tap between the endpoints, within 60 m of the centre line.");
+      return;
+    }
+    layout.features.push({
+      kind: kind.value as Feature["kind"],
+      along: Math.floor(along * 10) / 10,
+      offset: Math.round(offset * 10) / 10,
+    });
+    save();
+  });
+  async function loadGrid(street: Street, signal: AbortSignal) {
+    const { elevationGrid } = await import(
+      "../../packages/world-sdk/elevation.ts"
+    );
+    signal.throwIfAborted();
+    return elevationGrid(street.layout, signal);
+  }
+  let queued = false;
+  const terrain = autoTerrain(
+    localStorage,
+    (street) => loadGrid(street, new AbortController().signal),
+    () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        render();
+      });
+    },
+  );
+  window.addEventListener("online", () => terrain.retry());
+  async function optionalElevation(street: Street, signal: AbortSignal) {
+    try {
+      attachTerrain(street, await loadGrid(street, signal));
+    } catch (e) {
+      signal.throwIfAborted();
+      console.warn("Terrain unavailable", e);
+    }
+  }
+  function terrainPanel() {
+    const layout = active.layout,
+      stats = terrainStats(layout);
+    el("layers").hidden = layout.type !== "area";
+    el("terrainInfo").hidden = !stats;
+    el("loadHeight").hidden =
+      !!stats || active.place.id.endsWith("/market-street-demo");
+    if (!stats) {
+      const btn = el("loadHeight") as HTMLButtonElement;
+      btn.disabled = !terrain.failed(active);
+      btn.textContent = btn.disabled
+        ? "Loading terrain…"
+        : "Terrain unavailable · Retry";
+      return;
+    }
+    const { min, max, grade, depth } = stats;
+    el("range").textContent = min.toFixed(1) + "–" + max.toFixed(1) + " m";
+    const elevation = sample(layout);
+    const h = Array.from({ length: 61 }, (_, i) =>
+      elevation(0, (0.5 - i / 60) * depth),
+    );
+    const path = h
+      .map(
+        (y, i) =>
+          (i ? "L" : "M") +
+          i * 4 +
+          " " +
+          (44 - (40 * (y - min)) / Math.max(0.1, max - min)),
+      )
+      .join(" ");
+    el("trace").setAttribute("d", path);
+    el("fillProfile").setAttribute("d", path + " L240 48 L0 48 Z");
+    el("grade").textContent =
+      (layout.type === "area" ? "Centre S → N" : "Road A → B") +
+      " · " +
+      Math.round(depth) +
+      " m · " +
+      (grade > 0 ? "+" : "") +
+      grade.toFixed(1) +
+      "% avg.";
+  }
+  select("relief").onchange = () => render(true);
+  el("loadHeight").onclick = () => {
+    terrain.retry([active]);
+    terrainPanel();
+  };
+  function render(reset = false) {
+    terrainPanel();
+    world.load(
+      active,
+      streets.values(),
+      proposed,
+      reset,
+      Number(select("relief").value),
+      (visible) => {
+        terrain.show([active, ...visible.filter((item) => item !== active)]);
+        const count = visible.length,
+          osm = visible.some((s) => s.layout.type === "area");
+        el("credit").hidden = !osm;
+        el("nearby").textContent =
+          count + " " + (count === 1 ? "place" : "places") + " loaded";
+        if (active.layout.type === "area")
+          el("nearby").textContent +=
+            " · " +
+            (active.layout.importedAt?.slice(0, 10) ?? "Undated import");
+      },
+    );
+    el("baseline").setAttribute("aria-pressed", String(!proposed));
+    el("proposal").setAttribute("aria-pressed", String(proposed));
+    el("planEdit").hidden = !proposed;
+    if (active.layout.type === "area") {
+      el("undoPlan").toggleAttribute(
+        "disabled",
+        !active.layout.proposal?.length,
+      );
+    }
+  }
+  function save(redraw = true) {
+    if (redraw) render();
+    tools();
+    try {
+      const storageKey = places.value.startsWith(prefix)
+        ? places.value
+        : "buildng:revision:" + places.value;
+      localStorage.setItem(storageKey, JSON.stringify(active));
+      return true;
+    } catch {
+      message("Browser storage full. Export a ZIP before leaving.");
+      return false;
+    }
+  }
+  function tools() {
+    document.body.classList.remove("placing");
+    if (active.layout.type === "area") return;
+    el("undo").toggleAttribute("disabled", !active.layout.features.length);
+    el("tip").textContent =
+      active.layout.features.length +
+      " objects · " +
+      (kind.value ? "Tap the ground to add." : "Select an object to add.");
+    document.body.classList.toggle("placing", !panel.hidden && !!kind.value);
+  }
+  function show(key: string, editing = false) {
+    places.value = key;
+    active = streets.get(key)!;
+    const { place: p, layout } = active;
+    const local = key.startsWith(prefix);
+    el("status").textContent =
+      (local
+        ? "Local · "
+        : p.id.endsWith("market-street-demo")
+          ? "Fictional demo · "
+          : "") + p.verification.level;
+    const area = layout.type === "area";
+    el("traffic").hidden = area;
+    document.querySelector<HTMLButtonElement>('[data-mode="street"]')!.hidden =
+      area;
+    el("credit").hidden = !area;
+    el("location").textContent = area
+      ? p.city +
+        ", " +
+        p.state +
+        " · " +
+        layout.objects.length +
+        " map features"
+      : p.city +
+        ", " +
+        p.state +
+        "  ·  " +
+        Math.round(dimensions(layout).length) +
+        " m  ·  " +
+        layout.width +
+        " m wide";
+    el("notes").textContent = [
+      p.verification.notes,
+      p.osm?.attribution,
+      area
+        ? "Teal markers show mapped points of interest. Dimensions may be estimated."
+        : "Traffic is illustrative.",
+    ]
+      .filter(Boolean)
+      .join(" ");
+    el("edit").textContent = local ? "Edit scene" : "Edit a copy";
+    el("edit").hidden = editing || area;
+    panel.hidden = !editing || area;
+    kind.value = "";
+    tools();
+    proposed = false;
+    select("addition").value = "";
+    render(true);
+    highlight("orbit");
+  }
+  function create(street: Street) {
+    const key = prefix + crypto.randomUUID();
+    register(key, street);
+    show(key, true);
+    return save(false);
+  }
+  for (const k of kinds)
+    kind.add(new Option(k[0].toUpperCase() + k.slice(1), k));
+  for (const z of zones)
+    (form.elements.namedItem("zone") as HTMLSelectElement).add(
+      new Option(z, z),
+    );
+  places.onchange = () => show(places.value);
+  kind.onchange = tools;
+  el("undo").onclick = () => {
+    if (active.layout.type === "area") return;
+    active.layout.features.pop();
+    save();
+  };
+  el("done").onclick = () => show(places.value);
+  el("edit").onclick = () => {
+    if (places.value.startsWith(prefix)) return show(places.value, true);
+    const copy = structuredClone(active);
+    copy.place.verification = {
+      level: "draft",
+      notes: copy.place.verification.notes,
+    };
+    create(copy);
+  };
+  el("baseline").onclick = () => {
+    proposed = false;
+    render();
+  };
+  el("proposal").onclick = () => {
+    proposed = true;
+    render();
+  };
+  el("undoPlan").onclick = () => {
+    if (active.layout.type === "area" && proposed) {
+      active.layout.proposal?.pop();
+      save();
+    }
+  };
+  const refresh = el("refresh") as HTMLButtonElement;
+  refresh.onclick = async () => {
+    const target = active,
+      previous = target.layout;
+    if (previous.type !== "area") return;
+    refresh.disabled = true;
+    refresh.textContent = "Checking OpenStreetMap…";
+    try {
+      const { fetchArea } = await import(
+        "../../packages/world-sdk/import-map.ts"
+      );
+      const next = await fetchArea(
+        previous.bounds,
+        new AbortController().signal,
+      );
+      if (active !== target) return;
+      const replacement = replaceBaseline(previous, next);
+      check({ place: target.place, layout: replacement });
+      target.layout = replacement;
+      if (save())
+        message("Baseline refreshed locally. Proposed additions preserved.");
+    } catch (e) {
+      message(String(e));
+    } finally {
+      refresh.disabled = false;
+      refresh.textContent = "Refresh from OpenStreetMap";
+    }
+  };
+  let openMap: ReturnType<typeof import("./picker.ts").picker> | undefined;
+  function newStreet(point?: Point, zoom?: number) {
+    form.reset();
+    dialog.scrollTop = 0;
+    el("error").textContent = "";
+    dialog.showModal();
+    try {
+      openMap ??= picker();
+      openMap.open(active, streets.values(), point, zoom);
+    } catch (error) {
+      console.error(error);
+      el("mapHelp").textContent = "Map could not start. " + String(error);
+    }
+  }
+  el("new").onclick = () => newStreet();
+  el("worldMap").onclick = atlas(streets, (key) => show(key), newStreet);
+  el("cancel").onclick = () => dialog.close();
+  let pending: AbortController | undefined;
+  function busy(value: boolean) {
+    form.inert = value;
+    el("busy").hidden = !value;
+  }
+  function stopImport() {
+    pending?.abort();
+    pending = undefined;
+    busy(false);
+  }
+  el("stop").onclick = stopImport;
+  dialog.onclose = stopImport;
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const data = new FormData(form);
+    const get = (name: string) => String(data.get(name)).trim();
+    function pin(name: string) {
+      const point = readLocation(get(name));
+      if (point.kind !== "pin")
+        throw Error("Choose a road endpoint instead of the map centre.");
+      return point.point;
+    }
+    try {
+      if (el("areaMode").getAttribute("aria-pressed") === "true") {
+        if (!openMap) throw Error("Wait for the map to load.");
+        const bounds = openMap.bounds();
+        const existing = [...streets.values()].find(
+          (s) => s.layout.type === "area" && overlaps(bounds, s.layout.bounds),
+        );
+        if (existing)
+          throw Error(
+            "Overlaps " +
+              existing.place.name +
+              ". Open that area to refresh it or extend one of its edges.",
+          );
+        const controller = new AbortController();
+        pending = controller;
+        busy(true);
+        el("error").textContent = "";
+        try {
+          const { fetchArea, areaScene } = await import(
+            "../../packages/world-sdk/import-map.ts"
+          );
+          controller.signal.throwIfAborted();
+          const area = await fetchArea(bounds, controller.signal);
+          controller.signal.throwIfAborted();
+          const name =
+            get("street") || get("city") + " area " + (streets.size + 1);
+          const scene = areaScene(
+            area,
+            name,
+            get("zone"),
+            get("state"),
+            get("city"),
+            get("notes"),
+          );
+          if (
+            [...streets.values()].some(
+              (item) => item.place.id === scene.place.id,
+            )
+          )
+            throw Error("Choose a different name for this area.");
+          await optionalElevation(scene, controller.signal);
+          const stored = create(scene);
+          dialog.close();
+          if (stored)
+            message(
+              "Imported " +
+                area.objects.length +
+                " features." +
+                (scene.layout.terrain
+                  ? ""
+                  : " Retrying elevation in the background."),
+            );
+        } catch (e) {
+          if (!controller.signal.aborted) throw e;
+        } finally {
+          if (pending === controller) stopImport();
+        }
+        return;
+      }
+      const layout = {
+        start: pin("start"),
+        end: pin("end"),
+        width: Number(get("width")),
+        features: [],
+      };
+      const street = draft(
+        get("street"),
+        get("zone"),
+        get("state"),
+        get("city"),
+        layout,
+        get("notes"),
+      );
+      if (
+        [...streets.values()].some((item) => item.place.id === street.place.id)
+      )
+        throw Error(
+          "This street name is in use here. Add a segment name to avoid overwriting it.",
+        );
+      const controller = new AbortController();
+      pending = controller;
+      busy(true);
+      try {
+        await optionalElevation(street, controller.signal);
+      } catch (e) {
+        if (controller.signal.aborted) return;
+        throw e;
+      } finally {
+        if (pending === controller) stopImport();
+      }
+      const stored = create(street);
+      form.reset();
+      el("error").textContent = "";
+      dialog.close();
+      if (stored)
+        message(
+          street.layout.terrain
+            ? "Draft saved with elevation."
+            : "Draft saved. Retrying elevation in the background.",
+        );
+    } catch (e) {
+      el("error").textContent = String(e);
+    }
+  };
+  el("export").onclick = () => {
+    const base = "world/" + active.place.id + "/";
+    const json = (value: unknown) =>
+      strToU8(JSON.stringify(value, null, 2) + "\n");
+    const bytes = zipSync({
+      [base + "place.json"]: json(active.place),
+      [base + "base/layout.json"]: json(active.layout),
+      ...(active.layout.terrain
+        ? {
+            [base + "TERRAIN.txt"]: strToU8(
+              "Mapzen Terrarium terrain. Global SRTM terrain courtesy of the U.S. Geological Survey. Regional data and attribution: https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+            ),
+          }
+        : {}),
+    });
+    const link = document.createElement("a");
+    link.download = active.place.id.split("/").pop() + ".zip";
+    link.href = URL.createObjectURL(
+      new Blob([new Uint8Array(bytes)], { type: "application/zip" }),
+    );
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+  };
+  const modes = document.querySelectorAll<HTMLButtonElement>("[data-mode]");
+  function highlight(mode: string) {
+    modes.forEach((btn) =>
+      btn.setAttribute("aria-pressed", String(btn.dataset.mode === mode)),
+    );
+  }
+  modes.forEach(
+    (btn) =>
+      (btn.onclick = () => {
+        world.view(btn.dataset.mode!);
+        highlight(btn.dataset.mode!);
+      }),
+  );
+  el("traffic").onclick = () =>
+    (el("traffic").textContent = world.toggle()
+      ? "Ⅱ Pause traffic"
+      : "▷ Play traffic");
+  if (!timer) output.textContent = "";
+  const requested = new URLSearchParams(location.search).get("place");
+  if (places.value)
+    show(
+      requested && streets.has(requested)
+        ? requested
+        : ([...streets].find(([, s]) => s.layout.type === "area")?.[0] ??
+            places.value),
+    );
+  else newStreet();
+}
+try {
+  start();
+} catch (e) {
+  output.textContent = "Unable to start the viewer. " + e;
+  console.error(e);
+}

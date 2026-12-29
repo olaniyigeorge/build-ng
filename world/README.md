@@ -17,3 +17,5 @@ world/
 ```
 
 See [docs/CONTRIBUTING.md](../docs/CONTRIBUTING.md) for manifest examples, accuracy standards, and asset budgets.
+
+For mapped areas outside Nigeria use `world/global/<country>/<city>/<area>/`. See [the connected world guide](../docs/SCENES.md) for shared boundaries, refreshes, attribution and separate proposal geometry.

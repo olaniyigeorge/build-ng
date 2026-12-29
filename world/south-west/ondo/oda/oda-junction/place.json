@@ -1,0 +1,22 @@
+{
+  "id": "south-west/ondo/oda/oda-junction",
+  "name": "Oda Junction",
+  "zone": "south-west",
+  "state": "Ondo",
+  "city": "Oda",
+  "anchor": {
+    "lat": 7.210256,
+    "lng": 5.2156135,
+    "altMeters": 363.35
+  },
+  "bounds": {
+    "north": 7.211250000000001,
+    "south": 7.209262,
+    "west": 5.214766999999999,
+    "east": 5.2164600000000005
+  },
+  "verification": {
+    "level": "draft",
+    "notes": "Illustrative Oda junction near the supplied map reference. Working title only. The bend is simplified to a straight road. Endpoints, widths, side road, buildings and finishes are estimates pending field checks."
+  }
+}

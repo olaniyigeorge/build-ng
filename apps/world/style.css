@@ -1,0 +1,421 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: #172f2a;
+  font:
+    14px/1.45 system-ui,
+    sans-serif;
+  overflow: hidden;
+  background: #c7e5ed;
+}
+canvas {
+  display: block;
+  cursor: grab;
+}
+.placing canvas {
+  cursor: crosshair;
+}
+header,
+section,
+footer,
+output {
+  position: fixed;
+}
+header {
+  top: 22px;
+  left: 24px;
+  right: 24px;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+header > * {
+  pointer-events: auto;
+}
+.brand,
+section,
+nav,
+dialog,
+header button {
+  border-radius: 16px;
+  background: #fffefa;
+  box-shadow: 0 5px 26px #142c3329;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  padding: 10px 17px;
+  font-weight: 850;
+  font-size: 22px;
+  letter-spacing: -1px;
+}
+.brand svg {
+  margin-right: 9px;
+}
+.brand span,
+small {
+  color: #00865a;
+}
+button,
+select,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+  border: none;
+  border-radius: 9px;
+  padding: 11px;
+  background: #ecf1ed;
+  min-width: 0;
+}
+button,
+select,
+summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+button:hover {
+  background: #dbe4df;
+}
+button:disabled {
+  opacity: 0.45;
+}
+.green,
+[aria-pressed="true"] {
+  background: #006a4d;
+  color: white;
+}
+.green:hover {
+  background: #00533d;
+}
+header button {
+  padding: 0 19px;
+  font-size: 15px;
+  border-radius: 14px;
+}
+section {
+  left: 24px;
+  top: 88px;
+  width: 285px;
+  padding: 18px;
+  max-height: calc(100dvh - 205px);
+  overflow: auto;
+}
+small {
+  font-size: 11px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  font-weight: 750;
+}
+#places {
+  font-size: 23px;
+  letter-spacing: -0.8px;
+  background: transparent;
+  padding: 4px 0;
+  width: 100%;
+  text-overflow: ellipsis;
+}
+p,
+#location,
+summary {
+  font-size: 13px;
+  color: #536861;
+  overflow-wrap: anywhere;
+}
+details,
+.row,
+label {
+  margin-top: 13px;
+}
+.row {
+  display: flex;
+  gap: 9px;
+}
+.row > * {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+}
+input,
+textarea,
+label select {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  font-size: 15px;
+  font-weight: 400;
+}
+footer {
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  text-align: center;
+}
+footer p,
+output {
+  background: #142d28e6;
+  color: white;
+  border-radius: 12px;
+  padding: 6px 12px;
+  display: inline-block;
+  margin: 0 0 9px;
+}
+nav {
+  padding: 6px;
+  display: flex;
+  gap: 3px;
+}
+nav button {
+  padding: 11px 17px;
+  background: transparent;
+}
+dialog {
+  width: min(990px, 95vw);
+  color: inherit;
+  border: none;
+  padding: 24px;
+}
+dialog::backdrop {
+  background: #10282185;
+  backdrop-filter: blur(5px);
+}
+h2 {
+  margin: 0;
+}
+#error {
+  color: #af3711;
+}
+output {
+  top: 15%;
+  left: 50%;
+  transform: translateX(-50%);
+  overflow-wrap: anywhere;
+}
+output:empty {
+  display: none;
+}
+@media (max-width: 680px), (max-height: 580px) {
+  header {
+    top: 10px;
+    left: 10px;
+    right: 10px;
+  }
+  section {
+    top: 70px;
+    left: 10px;
+    width: 230px;
+    padding: 12px;
+    max-height: calc(100dvh - 145px);
+  }
+  footer {
+    bottom: 10px;
+  }
+  footer p {
+    display: none;
+  }
+  nav button,
+  .row button {
+    font-size: 12px;
+    padding: 10px 7px;
+  }
+  #places {
+    font-size: 19px;
+  }
+}
+.editor {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 24px;
+}
+.editor > div {
+  min-width: 0;
+}
+.search {
+  display: flex;
+  gap: 8px;
+  margin: 6px 0 12px;
+}
+.search input {
+  margin: 0;
+}
+#map {
+  height: clamp(240px, 40vh, 430px);
+  border-radius: 12px;
+  background: #dce7e0;
+}
+#mapHelp,
+#distance {
+  font-weight: 650;
+  color: #006a4d;
+}
+#tiles {
+  color: #af3711;
+}
+#map .pin {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #006a4d;
+  border: 2px solid white;
+  box-shadow: 0 1px 5px #0006;
+  color: white;
+  font-weight: bold;
+}
+#map .pin.b {
+  background: #173756;
+}
+.editor input {
+  font-size: 14px;
+}
+@media (max-width: 780px) {
+  .editor {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  dialog {
+    padding: 16px;
+  }
+  #map {
+    height: 32dvh;
+  }
+}
+form:not(.single) .roadOnly,
+form.single .areaOnly {
+  display: none;
+}
+.areaOnly {
+  margin-top: 14px;
+}
+#size {
+  margin: 4px 0;
+  font-size: 20px;
+}
+#credit {
+  font-size: 12px;
+  color: #006a4d;
+}
+dialog:has(form[inert]) {
+  overflow: hidden;
+}
+#busy:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #fffefad9;
+  z-index: 1200;
+}
+#busy div {
+  position: fixed;
+  top: 45%;
+  background: white;
+  box-shadow: 0 3px 22px #192f2730;
+  border-radius: 12px;
+  padding: 18px;
+}
+.worldActions,
+.atlasHead {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+  justify-content: space-between;
+}
+#overview {
+  height: 52dvh;
+  border-radius: 12px;
+  background: #dce7e0;
+}
+#directory {
+  display: flex;
+  gap: 8px;
+  overflow: auto;
+  padding: 12px 0;
+}
+#directory button {
+  flex: none;
+}
+#nearby {
+  font-size: 12px;
+  color: #536861;
+  margin-top: 6px;
+}
+#refresh,
+#undoPlan {
+  margin-top: 10px;
+  width: 100%;
+  font-size: 12px;
+}
+#atlas .atlasHead button {
+  padding: 8px 16px;
+}
+@media (max-width: 600px) {
+  .worldActions {
+    gap: 4px;
+  }
+  .worldActions button {
+    font-size: 12px;
+    padding: 0 8px;
+  }
+  .brand {
+    font-size: 17px;
+    padding: 9px;
+  }
+  .brand svg {
+    width: 22px;
+    margin-right: 4px;
+  }
+}
+#terrainInfo {
+  margin: 13px 0;
+  padding: 12px;
+  border-radius: 12px;
+  background: #f1f6f2;
+}
+.heightTitle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+}
+#profile {
+  display: block;
+  width: 100%;
+  margin: 7px 0;
+}
+#grade,
+#terrainInfo a {
+  color: #406151;
+  font-size: 12px;
+}
+#terrainInfo a {
+  display: block;
+  margin-top: 6px;
+  font-size: 10px;
+}
+#terrainInfo label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  margin-top: 8px;
+}
+#relief {
+  width: auto;
+  flex: 1;
+  font-size: 12px;
+  background: #fff;
+  padding: 6px;
+  margin: 0;
+}
+#loadHeight {
+  margin-top: 10px;
+  width: 100%;
+}

@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>BuildNG • Street studio</title>
+  <link rel="stylesheet" href="/apps/world/style.css" />
+  <body>
+    <canvas aria-label="Interactive 3D street"></canvas>
+    <header>
+      <div class="brand">
+        <svg width="30" height="30" viewBox="0 0 32 32" fill="#00865a">
+          <path
+            d="M2 9 16 1l14 8-14 8zM2 12l12 7v12L2 24zM18 19l12-7v12l-12 7z"
+          /></svg
+        >Build<span>NG</span>
+      </div>
+      <div class="worldActions">
+        <button id="worldMap">World map</button
+        ><button id="new" class="green">＋ New scene</button>
+      </div>
+    </header>
+    <section>
+      <small id="status"></small>
+      <select id="places" aria-label="Choose a street"></select>
+      <div id="location"></div>
+      <a
+        id="credit"
+        hidden
+        href="https://www.openstreetmap.org/copyright"
+        target="_blank"
+        rel="noopener"
+        >© OpenStreetMap contributors</a
+      >
+      <div id="nearby"></div>
+      <div id="terrain">
+        <div id="terrainInfo" hidden>
+          <div class="heightTitle">
+            <small>Elevation</small><strong id="range"></strong>
+          </div>
+          <svg
+            id="profile"
+            viewBox="0 0 240 48"
+            role="img"
+            aria-label="Estimated centre line elevation profile"
+          >
+            <path id="fillProfile" fill="#d4ecdf" />
+            <path id="trace" stroke="#007456" stroke-width="2" fill="none" />
+          </svg>
+          <div id="grade"></div>
+          <label
+            >Terrain scale<select id="relief">
+              <option value="1">1× · Real scale</option>
+              <option value="2">2× · Exaggerated</option>
+              <option value="0">Flat comparison</option>
+            </select></label
+          >
+          <a
+            href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md"
+            target="_blank"
+            rel="noopener"
+            >Mapzen terrain · USGS and contributors</a
+          >
+        </div>
+        <button id="loadHeight">Load terrain</button>
+      </div>
+      <div id="layers" hidden>
+        <div class="row">
+          <button id="baseline" aria-pressed="true">Baseline</button
+          ><button id="proposal" aria-pressed="false">Proposed</button>
+        </div>
+        <div id="planEdit" hidden>
+          <label
+            >Proposed addition<select id="addition">
+              <option value="">Move camera</option>
+              <option value="tree">Tree</option>
+              <option value="light">Streetlight</option>
+              <option value="building">Building</option>
+              <option value="green">Green space</option>
+            </select></label
+          >
+          <p>
+            Tap inside the selected area to add. Baseline geometry stays
+            unchanged.
+          </p>
+          <button id="undoPlan">Undo addition</button>
+        </div>
+        <button id="refresh">Refresh from OpenStreetMap</button>
+      </div>
+      <details>
+        <summary>Scene details</summary>
+        <p id="notes"></p>
+      </details>
+      <div class="row">
+        <button id="edit">Edit scene</button
+        ><button id="export">Export ZIP ↓</button>
+      </div>
+      <div id="tools" hidden>
+        <label
+          >Place on ground<select id="kind">
+            <option value="">Move camera</option>
+          </select></label
+        >
+        <p id="tip"></p>
+        <div class="row">
+          <button id="undo">Undo last</button
+          ><button id="done" class="green">Done</button>
+        </div>
+      </div>
+    </section>
+    <footer>
+      <p>Drag to orbit · Right-drag to pan · Scroll to zoom</p>
+      <nav>
+        <button data-mode="orbit">Orbit</button
+        ><button data-mode="street">Street</button
+        ><button data-mode="plan">Top view</button
+        ><button id="traffic">Ⅱ Pause traffic</button>
+      </nav>
+    </footer>
+    <dialog>
+      <form>
+        <h2>New scene</h2>
+        <div class="row" id="modes">
+          <button type="button" id="areaMode" aria-pressed="true">
+            Visible area
+          </button>
+          <button type="button" id="roadMode" aria-pressed="false">
+            Single street
+          </button>
+        </div>
+        <div class="editor">
+          <div>
+            <label for="find">Find a location</label>
+            <div class="search">
+              <input
+                id="find"
+                placeholder="Google Maps link or latitude, longitude"
+              />
+              <button type="button" id="go">Find</button>
+            </div>
+            <div
+              id="map"
+              aria-label="Frame an area or choose street endpoints"
+            ></div>
+            <div id="join" class="areaOnly" hidden>
+              <label>Extend selected area</label>
+              <div class="row">
+                <button type="button" data-edge="north">North</button
+                ><button type="button" data-edge="east">East</button
+                ><button type="button" data-edge="south">South</button
+                ><button type="button" data-edge="west">West</button>
+              </div>
+            </div>
+            <p id="mapHelp" role="status"></p>
+            <p id="tiles" hidden>
+              Some map tiles are unavailable. Check your connection before
+              importing.
+            </p>
+            <div class="roadOnly">
+              <div class="row actions">
+                <button type="button" id="extend">Continue street</button>
+                <button type="button" id="clear">Clear pins</button>
+              </div>
+              <p>
+                Grey lines show saved streets. Click to set A and B, then drag
+                either pin to adjust. Choose a straight stretch of 30–1,500 m.
+              </p>
+            </div>
+          </div>
+          <div>
+            <div class="areaOnly">
+              <small>Map coverage</small>
+              <h3 id="size"></h3>
+              <p>
+                Pan and zoom to frame the scene. Import mapped buildings, roads,
+                paths, water, green spaces and points of interest. Heights and
+                widths are estimated when missing.
+              </p>
+              <p>Check the city, state and zone for this view.</p>
+            </div>
+            <div class="roadOnly">
+              <div class="row">
+                <label
+                  >A · Start<input name="start" required placeholder="lat, lng"
+                /></label>
+                <label
+                  >B · End<input name="end" required placeholder="lat, lng"
+                /></label>
+              </div>
+              <p id="distance" aria-live="polite"></p>
+            </div>
+            <label
+              >Scene name<input
+                name="street"
+                required
+                minlength="2"
+                maxlength="120"
+                placeholder="Optional for areas"
+            /></label>
+            <div class="row">
+              <label
+                >City<input
+                  name="city"
+                  required
+                  minlength="2"
+                  placeholder="Akure" /></label
+              ><label
+                >State or country<input
+                  name="state"
+                  required
+                  minlength="2"
+                  placeholder="Ondo"
+              /></label>
+            </div>
+            <div class="row">
+              <label>Zone<select name="zone"></select></label
+              ><label class="roadOnly"
+                >Road width (m)<input
+                  name="width"
+                  type="number"
+                  value="8"
+                  min="4"
+                  max="30"
+                  step=".1"
+                  required
+              /></label>
+            </div>
+            <label
+              >Notes & sources<textarea
+                name="notes"
+                maxlength="500"
+                placeholder="Map link, observations, estimated dimensions…"
+              ></textarea>
+            </label>
+            <p role="alert" id="error"></p>
+            <div class="row">
+              <button type="button" id="cancel">Cancel</button
+              ><button id="submitScene" class="green">
+                Import visible area
+              </button>
+            </div>
+          </div>
+        </div>
+      </form>
+      <div id="busy" hidden role="status">
+        <div>
+          Importing map features…
+          <button id="stop" type="button">Cancel</button>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="atlas">
+      <div class="atlasHead">
+        <h2>World map</h2>
+        <button>Close</button>
+      </div>
+      <p>
+        Select a place to open it in 3D. Green shows mapped coverage. Amber
+        shows drafts and demos.
+      </p>
+      <div id="overview"></div>
+      <div id="directory"></div>
+      <button class="green" id="here">New scene at map centre</button>
+    </dialog>
+    <output role="status">Loading street…</output>
+    <script type="module" src="/apps/world/main.ts"></script>
+  </body>
+</html>

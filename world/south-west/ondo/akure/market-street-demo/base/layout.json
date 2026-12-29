@@ -1,0 +1,553 @@
+{
+  "start": {
+    "lat": 7.2563,
+    "lng": 5.1931
+  },
+  "end": {
+    "lat": 7.2579,
+    "lng": 5.1931
+  },
+  "width": 10,
+  "features": [
+    {
+      "kind": "house",
+      "along": 7,
+      "offset": -16
+    },
+    {
+      "kind": "house",
+      "along": 7,
+      "offset": -32
+    },
+    {
+      "kind": "tree",
+      "along": 11,
+      "offset": -8
+    },
+    {
+      "kind": "light",
+      "along": 7,
+      "offset": -5.6
+    },
+    {
+      "kind": "tree",
+      "along": 7,
+      "offset": -24
+    },
+    {
+      "kind": "shop",
+      "along": 21,
+      "offset": -17
+    },
+    {
+      "kind": "house",
+      "along": 21,
+      "offset": -33
+    },
+    {
+      "kind": "kiosk",
+      "along": 25,
+      "offset": -8
+    },
+    {
+      "kind": "tree",
+      "along": 21,
+      "offset": -24
+    },
+    {
+      "kind": "shop",
+      "along": 35,
+      "offset": -18
+    },
+    {
+      "kind": "house",
+      "along": 35,
+      "offset": -34
+    },
+    {
+      "kind": "tree",
+      "along": 39,
+      "offset": -8
+    },
+    {
+      "kind": "light",
+      "along": 35,
+      "offset": -5.6
+    },
+    {
+      "kind": "tree",
+      "along": 35,
+      "offset": -24
+    },
+    {
+      "kind": "house",
+      "along": 49,
+      "offset": -16
+    },
+    {
+      "kind": "house",
+      "along": 49,
+      "offset": -35
+    },
+    {
+      "kind": "tree",
+      "along": 53,
+      "offset": -8
+    },
+    {
+      "kind": "tree",
+      "along": 49,
+      "offset": -24
+    },
+    {
+      "kind": "shop",
+      "along": 63,
+      "offset": -17
+    },
+    {
+      "kind": "house",
+      "along": 63,
+      "offset": -32
+    },
+    {
+      "kind": "kiosk",
+      "along": 67,
+      "offset": -8
+    },
+    {
+      "kind": "light",
+      "along": 63,
+      "offset": -5.6
+    },
+    {
+      "kind": "tree",
+      "along": 63,
+      "offset": -24
+    },
+    {
+      "kind": "shop",
+      "along": 77,
+      "offset": -18
+    },
+    {
+      "kind": "house",
+      "along": 77,
+      "offset": -33
+    },
+    {
+      "kind": "tree",
+      "along": 81,
+      "offset": -8
+    },
+    {
+      "kind": "tree",
+      "along": 77,
+      "offset": -24
+    },
+    {
+      "kind": "house",
+      "along": 91,
+      "offset": -16
+    },
+    {
+      "kind": "house",
+      "along": 91,
+      "offset": -34
+    },
+    {
+      "kind": "tree",
+      "along": 95,
+      "offset": -8
+    },
+    {
+      "kind": "light",
+      "along": 91,
+      "offset": -5.6
+    },
+    {
+      "kind": "tree",
+      "along": 91,
+      "offset": -24
+    },
+    {
+      "kind": "shop",
+      "along": 105,
+      "offset": -17
+    },
+    {
+      "kind": "house",
+      "along": 105,
+      "offset": -35
+    },
+    {
+      "kind": "kiosk",
+      "along": 109,
+      "offset": -8
+    },
+    {
+      "kind": "tree",
+      "along": 105,
+      "offset": -24
+    },
+    {
+      "kind": "shop",
+      "along": 119,
+      "offset": -18
+    },
+    {
+      "kind": "house",
+      "along": 119,
+      "offset": -32
+    },
+    {
+      "kind": "tree",
+      "along": 123,
+      "offset": -8
+    },
+    {
+      "kind": "light",
+      "along": 119,
+      "offset": -5.6
+    },
+    {
+      "kind": "tree",
+      "along": 119,
+      "offset": -24
+    },
+    {
+      "kind": "house",
+      "along": 133,
+      "offset": -16
+    },
+    {
+      "kind": "house",
+      "along": 133,
+      "offset": -33
+    },
+    {
+      "kind": "tree",
+      "along": 137,
+      "offset": -8
+    },
+    {
+      "kind": "tree",
+      "along": 133,
+      "offset": -24
+    },
+    {
+      "kind": "shop",
+      "along": 147,
+      "offset": -17
+    },
+    {
+      "kind": "house",
+      "along": 147,
+      "offset": -34
+    },
+    {
+      "kind": "kiosk",
+      "along": 151,
+      "offset": -8
+    },
+    {
+      "kind": "light",
+      "along": 147,
+      "offset": -5.6
+    },
+    {
+      "kind": "tree",
+      "along": 147,
+      "offset": -24
+    },
+    {
+      "kind": "shop",
+      "along": 161,
+      "offset": -18
+    },
+    {
+      "kind": "house",
+      "along": 161,
+      "offset": -35
+    },
+    {
+      "kind": "tree",
+      "along": 165,
+      "offset": -8
+    },
+    {
+      "kind": "tree",
+      "along": 161,
+      "offset": -24
+    },
+    {
+      "kind": "shop",
+      "along": 7,
+      "offset": 16
+    },
+    {
+      "kind": "house",
+      "along": 7,
+      "offset": 32
+    },
+    {
+      "kind": "tree",
+      "along": 11,
+      "offset": 8
+    },
+    {
+      "kind": "light",
+      "along": 7,
+      "offset": 5.6
+    },
+    {
+      "kind": "tree",
+      "along": 7,
+      "offset": 24
+    },
+    {
+      "kind": "shop",
+      "along": 21,
+      "offset": 17
+    },
+    {
+      "kind": "house",
+      "along": 21,
+      "offset": 33
+    },
+    {
+      "kind": "kiosk",
+      "along": 25,
+      "offset": 8
+    },
+    {
+      "kind": "tree",
+      "along": 21,
+      "offset": 24
+    },
+    {
+      "kind": "house",
+      "along": 35,
+      "offset": 18
+    },
+    {
+      "kind": "house",
+      "along": 35,
+      "offset": 34
+    },
+    {
+      "kind": "tree",
+      "along": 39,
+      "offset": 8
+    },
+    {
+      "kind": "light",
+      "along": 35,
+      "offset": 5.6
+    },
+    {
+      "kind": "tree",
+      "along": 35,
+      "offset": 24
+    },
+    {
+      "kind": "shop",
+      "along": 49,
+      "offset": 16
+    },
+    {
+      "kind": "house",
+      "along": 49,
+      "offset": 35
+    },
+    {
+      "kind": "tree",
+      "along": 53,
+      "offset": 8
+    },
+    {
+      "kind": "tree",
+      "along": 49,
+      "offset": 24
+    },
+    {
+      "kind": "shop",
+      "along": 63,
+      "offset": 17
+    },
+    {
+      "kind": "house",
+      "along": 63,
+      "offset": 32
+    },
+    {
+      "kind": "kiosk",
+      "along": 67,
+      "offset": 8
+    },
+    {
+      "kind": "light",
+      "along": 63,
+      "offset": 5.6
+    },
+    {
+      "kind": "tree",
+      "along": 63,
+      "offset": 24
+    },
+    {
+      "kind": "house",
+      "along": 77,
+      "offset": 18
+    },
+    {
+      "kind": "house",
+      "along": 77,
+      "offset": 33
+    },
+    {
+      "kind": "tree",
+      "along": 81,
+      "offset": 8
+    },
+    {
+      "kind": "tree",
+      "along": 77,
+      "offset": 24
+    },
+    {
+      "kind": "shop",
+      "along": 91,
+      "offset": 16
+    },
+    {
+      "kind": "house",
+      "along": 91,
+      "offset": 34
+    },
+    {
+      "kind": "tree",
+      "along": 95,
+      "offset": 8
+    },
+    {
+      "kind": "light",
+      "along": 91,
+      "offset": 5.6
+    },
+    {
+      "kind": "tree",
+      "along": 91,
+      "offset": 24
+    },
+    {
+      "kind": "shop",
+      "along": 105,
+      "offset": 17
+    },
+    {
+      "kind": "house",
+      "along": 105,
+      "offset": 35
+    },
+    {
+      "kind": "kiosk",
+      "along": 109,
+      "offset": 8
+    },
+    {
+      "kind": "tree",
+      "along": 105,
+      "offset": 24
+    },
+    {
+      "kind": "house",
+      "along": 119,
+      "offset": 18
+    },
+    {
+      "kind": "house",
+      "along": 119,
+      "offset": 32
+    },
+    {
+      "kind": "tree",
+      "along": 123,
+      "offset": 8
+    },
+    {
+      "kind": "light",
+      "along": 119,
+      "offset": 5.6
+    },
+    {
+      "kind": "tree",
+      "along": 119,
+      "offset": 24
+    },
+    {
+      "kind": "shop",
+      "along": 133,
+      "offset": 16
+    },
+    {
+      "kind": "house",
+      "along": 133,
+      "offset": 33
+    },
+    {
+      "kind": "tree",
+      "along": 137,
+      "offset": 8
+    },
+    {
+      "kind": "tree",
+      "along": 133,
+      "offset": 24
+    },
+    {
+      "kind": "shop",
+      "along": 147,
+      "offset": 17
+    },
+    {
+      "kind": "house",
+      "along": 147,
+      "offset": 34
+    },
+    {
+      "kind": "kiosk",
+      "along": 151,
+      "offset": 8
+    },
+    {
+      "kind": "light",
+      "along": 147,
+      "offset": 5.6
+    },
+    {
+      "kind": "tree",
+      "along": 147,
+      "offset": 24
+    },
+    {
+      "kind": "house",
+      "along": 161,
+      "offset": 18
+    },
+    {
+      "kind": "house",
+      "along": 161,
+      "offset": 35
+    },
+    {
+      "kind": "tree",
+      "along": 165,
+      "offset": 8
+    },
+    {
+      "kind": "tree",
+      "along": 161,
+      "offset": 24
+    }
+  ]
+}

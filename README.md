@@ -6,6 +6,23 @@ BuildNG is a living 3D representation of Nigeria that people can explore like a 
 
 ---
 
+## Run the street editor
+
+Use Node.js 24+ and pnpm 12. From the repository root, run
+
+```sh
+pnpm install
+pnpm dev
+```
+
+Vite opens the local preview in your browser. Use the address printed in the terminal if it doesn't open automatically. Keep the terminal running and use Ctrl+C to stop. The viewer requires WebGL 2.
+
+The starting view joins two OpenStreetMap samples in Akure. Use **Terrain scale** to compare real-scale elevation, exaggerated slopes and flat ground. [Terrain and accuracy](docs/SCENES.md#terrain-and-accuracy) explains the profiles and source limitations. Select **World map** to navigate, **New scene** to extend an edge, or **Proposed** to sketch additions above the baseline. See [the connected world guide](docs/SCENES.md).
+
+Try **Edit a copy** on Market Street, select **Top view**, choose a tree and tap beside the road. Or open **New scene → Visible area**, frame a neighbourhood and click **Import visible area** to generate a 3D scene from OpenStreetMap. Choose **Single street** for the two-pin editor. Use **Continue street** to reuse the previous endpoint. See [Build a street](docs/SCENES.md) for the reference checklist, controls and export steps.
+
+Run `pnpm test` to check the scene data and geometry, `pnpm build` to type-check and generate `dist/`, and `pnpm preview` to serve the production build locally.
+
 ## Why BuildNG Exists
 
 Most public development debates stay trapped in PDFs, speeches, or disconnected 2D maps. People rarely get to see their actual street, compare what exists today against a researched upgrade, inspect the math behind an economic claim, or take a direct action from the same place.
@@ -68,9 +85,7 @@ build-ng/
 
 ## Current Status
 
-**Phase 0 — Architecture, Specifications & Schemas.**
-
-Next concrete step before writing engine code: select **Reference Street #1** (one real Nigerian street/corridor with clear on-ground measurements, one concrete development proposal, and one Coopwise integration hook) to prove the entire pipeline end-to-end. See [docs/ROADMAP.md](docs/ROADMAP.md).
+The browser editor supports OpenStreetMap area imports, straight street editing and local drafts. Oda Junction is an approximate sketch based on a map reference. Market Street is a fictional demo anchored near the example coordinates in Akure. The first surveyed corridor, proposal playback, national map and integrations remain on the [roadmap](docs/ROADMAP.md).
 
 ---
 

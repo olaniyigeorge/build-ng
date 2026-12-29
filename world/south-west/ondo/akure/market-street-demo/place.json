@@ -1,0 +1,22 @@
+{
+  "id": "south-west/ondo/akure/market-street-demo",
+  "name": "Market Street",
+  "zone": "south-west",
+  "state": "Ondo",
+  "city": "Akure",
+  "anchor": {
+    "lat": 7.2571,
+    "lng": 5.1931,
+    "altMeters": 0
+  },
+  "bounds": {
+    "south": 7.2557,
+    "north": 7.2585,
+    "west": 5.1925,
+    "east": 5.1937
+  },
+  "verification": {
+    "level": "draft",
+    "notes": "Fictional street using the Akure example anchor. All features and traffic are illustrative."
+  }
+}
