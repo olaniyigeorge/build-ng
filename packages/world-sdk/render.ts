@@ -1,3 +1,5 @@
+import { inRegion, regionalPlaces, type Region } from "./region.ts";
+import { trackpadControls } from "./trackpad.ts";
 import { relief, sample, type Height } from "./terrain.ts";
 import { draper } from "./drape.ts";
 import { neighbours, origin, placement } from "./world.ts";
@@ -259,6 +261,7 @@ export function viewer(
   const controls = new OrbitControls(camera, canvas);
   controls.maxPolarAngle = Math.PI * 0.492;
   controls.screenSpacePanning = false;
+  trackpadControls(canvas, camera, controls);
   controls.minDistance = 2;
   const sun = new T.DirectionalLight(0xffebce, 2.25);
   sun.position.set(45, 70, 25);
@@ -301,15 +304,43 @@ export function viewer(
   let surface: Height = () => 0;
   let terrainMesh: T.Object3D | undefined;
   let areaSize: ReturnType<typeof frame> | undefined;
+  let region: Region | undefined;
+  let destination: number[] | undefined;
+  const focus = new T.Vector3();
+  let dirty = true;
+  let streetView = false;
+  scene.add(sun.target);
   function view(mode: string) {
+    streetView = mode === "street";
+    scene.fog = null;
+    camera.near = region && !streetView ? 0.6 : 0.12;
+    camera.far = region ? 60000 : 16000;
+    camera.updateProjectionMatrix();
+    controls.maxDistance = region ? 40000 : 6000;
+    if (destination) {
+      const [x, y, z, d] = destination;
+      const fit = region
+        ? Math.max(region.depth, region.width / camera.aspect) * 1.22
+        : 1;
+      controls.target.set(x, y, z);
+      camera.position.set(
+        x,
+        y + (d || fit),
+        z + (mode === "plan" || !d ? 0.01 : d * 1.25),
+      );
+      controls.update();
+      return;
+    }
     if (areaSize) {
       const fit =
         Math.max(areaSize.depth, areaSize.width / camera.aspect) * 1.38;
-      controls.maxDistance = Math.max(fit * 4, 6000);
-      camera.far = fit * 6 + 12000;
+      controls.maxDistance = Math.max(fit * 4, controls.maxDistance);
+      camera.far = Math.max(camera.far, fit * 6 + 12000);
       camera.updateProjectionMatrix();
-      camera.position.set(0, fit, mode === "plan" ? 0.01 : fit * 0.62);
-      controls.target.set(0, 0, 0);
+      camera.position
+        .set(0, fit, mode === "plan" ? 0.01 : fit * 0.62)
+        .add(focus);
+      controls.target.copy(focus);
       scene.fog = null;
       controls.update();
       return;
@@ -317,7 +348,7 @@ export function viewer(
     const street = mode === "street",
       plan = mode === "plan";
     const z = street ? Math.min(30, length * 0.44) : 0;
-    controls.target.set(0, street ? 1.6 + surface(0, z) : 0, z);
+    controls.target.set(0, street ? 1.6 + surface(0, z) : focus.y, z);
     camera.position
       .copy(controls.target)
       .add(
@@ -332,11 +363,15 @@ export function viewer(
     if (street) camera.position.y = 1.6 + surface(0, z + 5);
     camera.position.applyQuaternion(activeRoot.quaternion);
     controls.target.applyQuaternion(activeRoot.quaternion);
-    controls.maxDistance = 6000;
+    camera.position.x += focus.x;
+    camera.position.z += focus.z;
+    controls.target.x += focus.x;
+    controls.target.z += focus.z;
     scene.fog = null;
     controls.update();
   }
   function resize() {
+    dirty = true;
     renderer.setSize(innerWidth, innerHeight);
     camera.aspect = innerWidth / innerHeight;
     camera.updateProjectionMatrix();
@@ -371,23 +406,30 @@ export function viewer(
     }
   });
   renderer.setAnimationLoop((time) => {
-    if (running) clock += Math.min((time - last) / 1000, 0.1);
+    const animate = running && cars[0].parent === activeRoot;
+    if (!dirty && !animate) {
+      last = time;
+      return;
+    }
+    dirty = false;
+    if (animate) clock += Math.min((time - last) / 1000, 0.1);
     last = time;
-    cars.forEach((car, i) => {
-      const s = i % 2 ? 1 : -1;
-      car.rotation.set(0, s === 1 ? 0 : Math.PI, 0, "YXZ");
-      car.position.set(
-        (s * width) / 4,
-        0.05,
-        s *
-          (length / 2 -
-            ((clock * 6 + (length * (i + 0.4)) / cars.length) % length)),
-      );
-      const { x, z } = car.position;
-      car.position.y += surface(x, z);
-      car.rotation.x =
-        s * Math.atan((surface(x, z - 1) - surface(x, z + 1)) / 2);
-    });
+    if (animate)
+      cars.forEach((car, i) => {
+        const s = i % 2 ? 1 : -1;
+        car.rotation.set(0, s === 1 ? 0 : Math.PI, 0, "YXZ");
+        car.position.set(
+          (s * width) / 4,
+          0.05,
+          s *
+            (length / 2 -
+              ((clock * 6 + (length * (i + 0.4)) / cars.length) % length)),
+        );
+        const { x, z } = car.position;
+        car.position.y += surface(x, z);
+        car.rotation.x =
+          s * Math.atan((surface(x, z - 1) - surface(x, z + 1)) / 2);
+      });
     renderer.render(scene, camera);
   });
   function dispose(group: T.Group) {
@@ -403,21 +445,71 @@ export function viewer(
   }
   const mounted = new Map<Street, T.Group>();
   let stream: () => void = () => {};
-  controls.addEventListener("change", () => stream());
+  controls.addEventListener("change", () => {
+    dirty = true;
+    if (region && !streetView) {
+      camera.near = Math.max(0.15, controls.getDistance() / 100);
+      camera.updateProjectionMatrix();
+    }
+    if (
+      region &&
+      !streetView &&
+      region.contains(controls.target.x, controls.target.z)
+    ) {
+      const h = region.height(controls.target.x, controls.target.z);
+      camera.position.y += h - controls.target.y;
+      controls.target.y = h;
+    }
+    stream();
+    sun.target.position.copy(controls.target);
+    sun.position.copy(controls.target).add(new T.Vector3(45, 70, 25));
+    renderer.shadowMap.enabled = controls.getDistance() < 1500;
+  });
   return {
+    scene,
+    camera,
+    controls,
     view,
+    get region() {
+      return region;
+    },
+    invalidate() {
+      dirty = true;
+    },
+    orient(top: boolean) {
+      const offset = new T.Vector3(0, 1, top ? 0.0001 : 1.25).setLength(
+        controls.getDistance(),
+      );
+      camera.position.copy(controls.target).add(offset);
+      controls.update();
+    },
+    jump(preset: number[]) {
+      destination = preset;
+      view("orbit");
+    },
     toggle() {
       return (running = !running);
     },
     load(
-      active: Street,
+      active: Street | undefined,
       all: Iterable<Street>,
       proposed = false,
       reset = true,
       exaggeration = 1,
       onCoverage?: (visible: Street[]) => void,
+      backdrop?: Region,
+      preset?: number[],
     ) {
-      const layout = active.layout;
+      const layout = active?.layout;
+      dirty = true;
+      destination = preset;
+      region =
+        backdrop && (!active || inRegion(backdrop, active))
+          ? backdrop
+          : undefined;
+      if (backdrop) backdrop.model.visible = !!region;
+      ground.visible = !region;
+      if (!region && !active) throw Error("Missing scene");
 
       stream = () => {};
       mounted.forEach(dispose);
@@ -425,20 +517,30 @@ export function viewer(
       world.clear();
       activeRoot.clear();
       activeRoot.rotation.y = 0;
-      areaSize = layout.type === "area" ? frame(layout.bounds) : undefined;
-      const base = origin(active);
-      const datum = sample(layout)(0, 0);
-      const scale = layout.terrain ? exaggeration : 0;
-      surface = relief(layout, datum, scale);
+      areaSize = layout?.type === "area" ? frame(layout.bounds) : undefined;
+      const base = region?.origin ?? origin(active!);
+      const datum = region?.elevation ?? sample(layout!)(0, 0);
+      const scale = region ? 1 : layout?.terrain ? exaggeration : 0;
+      surface = layout ? relief(layout, datum, scale) : () => 0;
+      const centre = active ? placement(base, active) : { x: 0, z: 0 };
+      focus.set(centre.x, region?.height(centre.x, centre.z) ?? 0, centre.z);
       terrainMesh = undefined;
 
       const registry = [...all];
+      const localPlaces = region
+        ? regionalPlaces(region, registry, active)
+        : undefined;
+      if (region && localPlaces) region.cutouts(localPlaces);
       const last = new T.Vector3(Infinity, 0, Infinity);
       function update() {
-        if (last.distanceTo(controls.target) < 150) return;
+        if (
+          (localPlaces && Number.isFinite(last.x)) ||
+          last.distanceTo(controls.target) < 150
+        )
+          return;
         last.copy(controls.target);
         ground.position.set(last.x, -0.08, last.z);
-        const visible = neighbours(active, registry, last);
+        const visible = localPlaces ?? neighbours(active!, registry, last);
         ground.position.y = Math.min(
           -0.08,
           ...visible.map((s) =>
@@ -457,9 +559,26 @@ export function viewer(
         for (const item of visible) {
           if (mounted.has(item)) continue;
           const local = item.layout;
-          const height = relief(local, datum, scale);
+
           const root = item === active ? activeRoot : new T.Group();
           const { x, z, stretch } = placement(base, item);
+          const bearing = local.type === "area" ? 0 : dimensions(local).bearing;
+          const cos = Math.cos(bearing),
+            sin = Math.sin(bearing);
+          const layer = region;
+          const height: Height = layer
+            ? (u, v) => {
+                if (!local.terrain) return layer.height(x, z);
+                const y = layer.height(
+                  x + stretch * (cos * u - sin * v),
+                  z + sin * u + cos * v,
+                );
+                return item === active
+                  ? focus.y + (y - focus.y) * exaggeration
+                  : y;
+              }
+            : relief(local, datum, scale);
+          if (item === active) surface = height;
           const anchor = new T.Group();
           anchor.position.set(x, 0, z);
           anchor.scale.x = stretch;
@@ -515,6 +634,11 @@ export function viewer(
               root.add(...cars);
             }
           }
+          if (layer)
+            root.traverse((m) => {
+              if (m.userData.ground && m instanceof T.Mesh)
+                m.material.color.set(0xa6b479);
+            });
           if (item === active && local.terrain)
             root.traverse((m) => {
               if (m.userData.ground) terrainMesh = m;
@@ -523,7 +647,7 @@ export function viewer(
 
         onCoverage?.(visible);
       }
-      if (reset) controls.target.set(0, 0, 0);
+      if (reset) controls.target.copy(focus);
       update();
       stream = update;
       if (reset) view("orbit");

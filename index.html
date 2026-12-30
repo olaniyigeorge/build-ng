@@ -19,101 +19,118 @@
         ><button id="new" class="green">＋ New scene</button>
       </div>
     </header>
-    <section>
-      <small id="status"></small>
-      <select id="places" aria-label="Choose a street"></select>
-      <a href="?place=akure-south" class="cityLink">Explore Akure South in 3D ↗</a>
-      <div id="location"></div>
-      <a
-        id="credit"
-        hidden
-        href="https://www.openstreetmap.org/copyright"
-        target="_blank"
-        rel="noopener"
-        >© OpenStreetMap contributors</a
-      >
-      <div id="nearby"></div>
-      <div id="terrain">
-        <div id="terrainInfo" hidden>
-          <div class="heightTitle">
-            <small>Elevation</small><strong id="range"></strong>
-          </div>
-          <svg
-            id="profile"
-            viewBox="0 0 240 48"
-            role="img"
-            aria-label="Estimated centre line elevation profile"
-          >
-            <path id="fillProfile" fill="#d4ecdf" />
-            <path id="trace" stroke="#007456" stroke-width="2" fill="none" />
-          </svg>
-          <div id="grade"></div>
-          <label
-            >Terrain scale<select id="relief">
-              <option value="1">1× · Real scale</option>
-              <option value="2">2× · Exaggerated</option>
-              <option value="0">Flat comparison</option>
-            </select></label
-          >
-          <a
-            href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md"
-            target="_blank"
-            rel="noopener"
-            >Mapzen terrain · USGS and contributors</a
-          >
-        </div>
-        <button id="loadHeight">Load terrain</button>
-      </div>
-      <div id="layers" hidden>
-        <div class="row">
-          <button id="baseline" aria-pressed="true">Baseline</button
-          ><button id="proposal" aria-pressed="false">Proposed</button>
-        </div>
-        <div id="planEdit" hidden>
-          <label
-            >Proposed addition<select id="addition">
-              <option value="">Move camera</option>
-              <option value="tree">Tree</option>
-              <option value="light">Streetlight</option>
-              <option value="building">Building</option>
-              <option value="green">Green space</option>
-            </select></label
-          >
-          <p>
-            Tap inside the selected area to add. Baseline geometry stays
-            unchanged.
-          </p>
-          <button id="undoPlan">Undo addition</button>
-        </div>
-        <button id="refresh">Refresh from OpenStreetMap</button>
-      </div>
-      <details>
-        <summary>Scene details</summary>
-        <p id="notes"></p>
-      </details>
-      <div class="row">
-        <button id="edit">Edit scene</button
-        ><button id="export">Export ZIP ↓</button>
-      </div>
-      <div id="tools" hidden>
-        <label
-          >Place on ground<select id="kind">
-            <option value="">Move camera</option>
-          </select></label
+    <details id="scenePanel" open>
+      <summary>Scene info</summary>
+      <section>
+        <small id="status"></small>
+        <select id="places" aria-label="Jump to a place"></select>
+
+        <div id="location"></div>
+        <a
+          id="credit"
+          hidden
+          href="https://www.openstreetmap.org/copyright"
+          target="_blank"
+          rel="noopener"
+          >© OpenStreetMap contributors</a
         >
-        <p id="tip"></p>
-        <div class="row">
-          <button id="undo">Undo last</button
-          ><button id="done" class="green">Done</button>
+        <div id="nearby"></div>
+        <div id="editorControls">
+          <div id="terrain">
+            <div id="terrainInfo" hidden>
+              <div class="heightTitle">
+                <small>Elevation</small><strong id="range"></strong>
+              </div>
+              <svg
+                id="profile"
+                viewBox="0 0 240 48"
+                role="img"
+                aria-label="Estimated centre line elevation profile"
+              >
+                <path id="fillProfile" fill="#d4ecdf" />
+                <path
+                  id="trace"
+                  stroke="#007456"
+                  stroke-width="2"
+                  fill="none"
+                />
+              </svg>
+              <div id="grade"></div>
+              <label
+                >Terrain scale<select id="relief">
+                  <option value="1">1× · Real scale</option>
+                  <option value="2">2× · Exaggerated</option>
+                  <option value="0">Flat comparison</option>
+                </select></label
+              >
+              <a
+                href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md"
+                target="_blank"
+                rel="noopener"
+                >Mapzen terrain · USGS and contributors</a
+              >
+            </div>
+            <button id="loadHeight">Load terrain</button>
+          </div>
+          <div id="layers" hidden>
+            <div class="row">
+              <button id="baseline" aria-pressed="true">Baseline</button
+              ><button id="proposal" aria-pressed="false">Proposed</button>
+            </div>
+            <div id="planEdit" hidden>
+              <label
+                >Proposed addition<select id="addition">
+                  <option value="">Move camera</option>
+                  <option value="tree">Tree</option>
+                  <option value="light">Streetlight</option>
+                  <option value="building">Building</option>
+                  <option value="green">Green space</option>
+                </select></label
+              >
+              <p>
+                Tap inside the selected area to add. Baseline geometry stays
+                unchanged.
+              </p>
+              <button id="undoPlan">Undo addition</button>
+            </div>
+            <button id="refresh">Refresh from OpenStreetMap</button>
+          </div>
+          <details>
+            <summary>Scene details</summary>
+            <p id="notes"></p>
+          </details>
+          <div class="row">
+            <button id="edit">Edit scene</button
+            ><button id="export">Export ZIP ↓</button>
+          </div>
+          <div id="tools" hidden>
+            <label
+              >Place on ground<select id="kind">
+                <option value="">Move camera</option>
+              </select></label
+            >
+            <p id="tip"></p>
+            <div class="row">
+              <button id="undo">Undo last</button
+              ><button id="done" class="green">Done</button>
+            </div>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </details>
     <footer>
-      <p>Drag to orbit · Right-drag to pan · Scroll to zoom</p>
+      <p class="inputHelp">
+        <select id="inputMode" aria-label="Camera controls">
+          <option value="trackpad">Trackpad</option>
+          <option value="mouse">Mouse</option>
+        </select>
+        <span id="inputHint"></span>
+      </p>
       <nav>
         <button data-mode="orbit">Orbit</button
         ><button data-mode="street">Street</button
         ><button data-mode="plan">Top view</button
+        ><button id="resetView" hidden>Reset</button
         ><button id="traffic">Ⅱ Pause traffic</button>
       </nav>
     </footer>
@@ -256,10 +273,20 @@
       </div>
       <p>
         Select a place to open it in 3D. Green shows mapped coverage. Amber
-        shows drafts and demos.
+        shows drafts and demos. Blue shows city streets and landmarks.
       </p>
-      <div id="overview"></div>
-      <div id="directory"></div>
+      <div class="atlasGrid">
+        <div id="overview"></div>
+        <div class="atlasPlaces">
+          <input
+            id="filterPlaces"
+            type="search"
+            placeholder="Find a place or street"
+            aria-label="Filter map places"
+          />
+          <div id="directory"></div>
+        </div>
+      </div>
       <button class="green" id="here">New scene at map centre</button>
     </dialog>
     <output role="status">Loading street…</output>

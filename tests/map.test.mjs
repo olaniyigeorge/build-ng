@@ -67,13 +67,35 @@ test("New scene opens a usable Leaflet map and populates coverage", async () => 
     ]),
     (key) => (selected = key),
     () => {},
+    new Map([
+      [
+        "akure-south:5th Street",
+        {
+          name: "5th Street",
+          point: { lat: 7.24, lng: 5.18 },
+          lines: [
+            [
+              { lat: 7.24, lng: 5.18 },
+              { lat: 7.25, lng: 5.19 },
+            ],
+          ],
+        },
+      ],
+    ]),
+    () => "akure-south:5th Street",
   )();
   assert.equal(el("directory").children.length, 3);
-  assert.equal(
-    el("directory").lastElementChild.textContent,
-    "Akure South · 3D city",
-  );
+  assert.equal(el("directory").lastElementChild.textContent, "5th Street");
   el("directory").children[1].click();
   assert.equal(selected, "b");
+  const filter = el("filterPlaces");
+  filter.value = "5th";
+  filter.dispatchEvent(new window.Event("input"));
+  assert.equal(
+    el("directory").querySelectorAll("button:not([hidden])").length,
+    1,
+  );
+  el("directory").querySelector("[aria-current=true]").click();
+  assert.equal(selected, "akure-south:5th Street");
   window.close();
 });

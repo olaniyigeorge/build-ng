@@ -161,6 +161,7 @@ def tags(obj, vert):
     return [obj.vertex_groups[g.group].name for g in vert.groups]
 
 
+streets = {}
 for source, name in [("Ways:waterway", "Waterways"), ("Ways:highway.001", "Roads")]:
     obj = scene.objects[source]
     verts = obj.data.vertices
@@ -189,12 +190,19 @@ for source, name in [("Ways:waterway", "Waterways"), ("Ways:highway.001", "Roads
         ux, uy = (ex - x) / length, (ey - y) / length
         steps = math.ceil(length / 6)
         prev = None
+        ends = []
         for i in range(steps + 1):
             dist = (length + width * 0.5) * i / steps - width * 0.25
             cx, cy = x + dist * ux, y + dist * uy
             if not (xmin <= cx <= xmax and ymin <= cy <= ymax):
                 prev = None
                 continue
+            if name == "Roads":
+                # Retain the exact shared nodes at junctions, without the
+                # visual overlap used to join the road ribbons.
+                px, py = (x, y) if i == 0 else (ex, ey) if i == steps else (cx, cy)
+                if xmin <= px <= xmax and ymin <= py <= ymax:
+                    ends.append([round(px * scale, 1), round(-py * scale, 1)])
             for side in (-width / 2, width / 2):
                 px, py = cx - uy * side, cy + ux * side
                 k = vertex(
@@ -207,7 +215,16 @@ for source, name in [("Ways:waterway", "Waterways"), ("Ways:highway.001", "Roads
             if prev is not None:
                 faces.extend([(prev - 1, k - 1, prev), (prev, k - 1, k)])
             prev = k
+        if len(ends) > 1 and ends[0] != ends[-1]:
+            shared = set(tags(obj, a)) & set(tags(obj, b))
+            for tag in sorted(shared):
+                if tag.startswith("Name:"):
+                    streets.setdefault(tag[5:], []).append(ends[0] + ends[-1])
     finish(name)
+
+with (out / "streets.json").open("w") as f:
+    json.dump(streets, f, sort_keys=True, separators=(",", ":"))
+    f.write("\n")
 
 walls = list(map(rgb, "e2c7a2 d9c8b5 eadbc2 c6b095 cfaa85".split()))
 roofs = list(

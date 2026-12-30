@@ -5,8 +5,11 @@ export function atlas(
   streets: Map<string, Street>,
   visit: (key: string) => void,
   extend: (point: Point, zoom: number) => void,
+  city = new Map<string, { name: string; point: Point; lines?: Point[][] }>(),
+  selected = () => "",
 ) {
   const dialog = document.querySelector<HTMLDialogElement>("#atlas")!;
+  const search = document.querySelector<HTMLInputElement>("#filterPlaces")!;
   let map: L.Map;
   const layers = L.layerGroup();
   dialog.querySelector("button")!.onclick = () => dialog.close();
@@ -30,23 +33,54 @@ export function atlas(
     }
     map.invalidateSize();
     layers.clearLayers();
-    const positions = L.latLngBounds([]);
     const list = document.getElementById("directory")!;
     list.replaceChildren();
-    for (const [key, { place, layout }] of streets) {
-      const draft = place.verification.level === "draft";
-      const color = draft ? "#a36224" : "#007456";
+    let current: L.CircleMarker | undefined;
+    const entries: {
+      button: HTMLButtonElement;
+      group: L.LayerGroup;
+      point: Point;
+    }[] = [];
+    function add(
+      key: string,
+      name: string,
+      point: Point,
+      color: string,
+      outline?: L.Path,
+    ) {
       const jump = () => {
         dialog.close();
         visit(key);
       };
-      const label = document.createElement("span");
-      label.textContent =
-        place.name + " · " + place.city + (draft ? " · Draft" : "");
       const button = document.createElement("button");
-      button.textContent = label.textContent;
+      button.textContent = name;
       button.onclick = jump;
+      button.setAttribute("aria-current", String(key === selected()));
       list.append(button);
+      const group = L.layerGroup();
+      outline?.addTo(group).on("click", jump);
+      const label = document.createElement("span");
+      label.textContent = name;
+      const marker = L.circleMarker(point, {
+        radius: key === selected() ? 9 : 5,
+        color: key === selected() ? "#ffb327" : "white",
+        weight: key === selected() ? 4 : 2,
+        fillOpacity: 1,
+        fillColor: color,
+      })
+        .bindTooltip(label)
+        .addTo(group)
+        .on("click", jump);
+      if (key === selected()) current = marker;
+      marker.on("mouseover", () => button.classList.add("onMap"));
+      marker.on("mouseout", () => button.classList.remove("onMap"));
+      button.onmouseenter = () => marker.openTooltip();
+      button.onmouseleave = () => marker.closeTooltip();
+      entries.push({ button, group, point });
+    }
+    for (const [key, { place, layout }] of streets) {
+      const draft = place.verification.level === "draft";
+      const color = draft ? "#a36224" : "#007456";
       const b = place.bounds;
       const outline =
         layout.type === "area"
@@ -58,34 +92,63 @@ export function atlas(
               { color, weight: 2 },
             )
           : L.polyline([layout.start, layout.end], { color, weight: 4 });
-      outline.addTo(layers).on("click", jump);
-      positions.extend(outline.getBounds());
-      L.circleMarker(place.anchor, {
-        radius: 6,
-        color: "white",
-        weight: 2,
-        fillOpacity: 1,
-        fillColor: color,
-      })
-        .bindTooltip(label)
-        .addTo(layers)
-        .on("click", jump);
+      const suffix = key.startsWith("buildng:draft:")
+        ? " · Local"
+        : place.id.endsWith("/market-street-demo")
+          ? " · Demo"
+          : draft
+            ? " · Draft"
+            : "";
+      add(
+        key,
+        place.name + " · " + place.city + suffix,
+        place.anchor,
+        color,
+        outline,
+      );
     }
-    const city = document.createElement("button");
-    city.textContent = "Akure South · 3D city";
-    city.onclick = () => location.assign("?place=akure-south");
-    list.append(city);
-    L.circleMarker([7.236462, 5.183422], { color: "#006a4d", radius: 7 })
-      .bindTooltip(city.textContent)
-      .addTo(layers)
-      .on("click", () => city.click());
-    positions.extend([7.236462, 5.183422]);
-    if (positions.isValid())
-      map.fitBounds(positions, {
-        padding: [40, 40],
-        maxZoom: 17,
-        animate: false,
-      });
-    else map.setView([9, 8], 6);
+    for (const [key, { name, point, lines }] of city) {
+      const outline = lines
+        ? L.polyline(lines, {
+            color: key === selected() ? "#bc6817" : "#266da4",
+            weight: key === selected() ? 4 : 2,
+            opacity: 0.7,
+          })
+        : undefined;
+      add(key, name, point, "#2265ab", outline);
+    }
+    const empty = document.createElement("p");
+    empty.textContent = "No matching places";
+
+    function filter() {
+      layers.clearLayers();
+      const bounds = L.latLngBounds([]);
+      const term = search.value.trim().toLowerCase();
+      for (const { button, group, point } of entries) {
+        button.hidden = !button.textContent?.toLowerCase().includes(term);
+        if (button.hidden) continue;
+        bounds.extend(point);
+        group.addTo(layers);
+      }
+      if (bounds.isValid()) empty.remove();
+      else list.append(empty);
+      if (current && map.hasLayer(current)) current.bringToFront();
+      if (bounds.isValid())
+        map.fitBounds(bounds, {
+          padding: [30, 30],
+          maxZoom: 17,
+          animate: false,
+        });
+      list.scrollTop = 0;
+    }
+    search.value = "";
+    search.oninput = filter;
+    filter();
+    const active = list.querySelector<HTMLElement>('[aria-current="true"]');
+    if (active)
+      list.scrollTop = Math.max(
+        0,
+        active.offsetTop - list.offsetTop - list.clientHeight / 3,
+      );
   };
 }

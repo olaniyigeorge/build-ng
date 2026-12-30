@@ -1,3 +1,4 @@
+import { connectCity, cityKey, viewKey } from "./city.ts";
 import { autoTerrain } from "./auto-terrain.ts";
 import {
   attachTerrain,
@@ -50,11 +51,21 @@ function register(key: string, street: Street) {
   const p = street.place;
   streets.set(key, street);
   places.add(
-    new Option(p.name + (key.startsWith(prefix) ? " · Local" : ""), key),
+    new Option(
+      p.name +
+        (key.startsWith(prefix)
+          ? " · Local"
+          : p.id.endsWith("/market-street-demo")
+            ? " · Demo"
+            : p.verification.level === "draft"
+              ? " · Draft"
+              : ""),
+      key,
+    ),
   );
 }
 
-function start() {
+async function start() {
   const manifests = import.meta.glob<Place>("/world/*/*/*/*/place.json", {
     eager: true,
     import: "default",
@@ -99,8 +110,10 @@ function start() {
       message("Could not read saved draft " + key);
     }
   }
+  let cityView = "";
   let proposed = false;
   const world = viewer(document.querySelector("canvas")!, (along, offset) => {
+    if (cityView) return;
     const { layout } = active;
     if (layout.type === "area") {
       if (!proposed || !select("addition").value) return;
@@ -129,10 +142,16 @@ function start() {
     });
     save();
   });
+  output.textContent = "Loading world…";
+  document.querySelector(".worldActions")!.setAttribute("inert", "");
+  const city = await connectCity(world, (key) => show(key)).catch((error) => {
+    console.warn(error);
+    return undefined;
+  });
+  document.querySelector(".worldActions")!.removeAttribute("inert");
   async function loadGrid(street: Street, signal: AbortSignal) {
-    const { elevationGrid } = await import(
-      "../../packages/world-sdk/elevation.ts"
-    );
+    const { elevationGrid } =
+      await import("../../packages/world-sdk/elevation.ts");
     signal.throwIfAborted();
     return elevationGrid(street.layout, signal);
   }
@@ -205,18 +224,19 @@ function start() {
     terrainPanel();
   };
   function render(reset = false) {
-    terrainPanel();
+    if (!cityView) terrainPanel();
     world.load(
-      active,
+      cityView ? undefined : active,
       streets.values(),
       proposed,
       reset,
-      Number(select("relief").value),
+      cityView ? 1 : Number(select("relief").value),
       (visible) => {
-        terrain.show([active, ...visible.filter((item) => item !== active)]);
+        terrain.show(visible);
+        if (cityView) return;
         const count = visible.length,
           osm = visible.some((s) => s.layout.type === "area");
-        el("credit").hidden = !osm;
+        el("credit").hidden = !osm && !world.region;
         el("nearby").textContent =
           count + " " + (count === 1 ? "place" : "places") + " loaded";
         if (active.layout.type === "area")
@@ -224,7 +244,11 @@ function start() {
             " · " +
             (active.layout.importedAt?.slice(0, 10) ?? "Undated import");
       },
+      city?.region,
+      city?.views.get(cityView),
     );
+    city?.select(cityView);
+    if (cityView) return;
     el("baseline").setAttribute("aria-pressed", String(!proposed));
     el("proposal").setAttribute("aria-pressed", String(proposed));
     el("planEdit").hidden = !proposed;
@@ -260,7 +284,44 @@ function start() {
     document.body.classList.toggle("placing", !panel.hidden && !!kind.value);
   }
   function show(key: string, editing = false) {
+    if (!streets.has(key) && !city?.points.has(key)) return;
+    const alreadyInCity = !!cityView;
     places.value = key;
+    cityView =
+      key === cityKey
+        ? "City centre"
+        : city?.points.has(key)
+          ? key.slice(cityKey.length + 1)
+          : "";
+    const link = new URL(location.href);
+    link.searchParams.set("place", cityView ? cityKey : key);
+    if (cityView) link.searchParams.set("view", cityView);
+    else link.searchParams.delete("view");
+    history.replaceState(null, "", link);
+    document.title = places.selectedOptions[0].text + " · BuildNG";
+    el("editorControls").hidden = !!cityView;
+    el("resetView").hidden = !cityView;
+    proposed = false;
+    if (cityView && city) {
+      panel.hidden = true;
+      document.body.classList.remove("placing");
+      el("status").textContent = "Akure South · Ondo";
+      el("location").textContent =
+        city.buildings.toLocaleString("en") + " buildings · SRTM terrain";
+      el("nearby").textContent =
+        "BlenderGIS · Dimensions and road names are approximate.";
+      el("credit").hidden = false;
+      el("traffic").hidden = true;
+      document.querySelector<HTMLButtonElement>(
+        '[data-mode="street"]',
+      )!.hidden = true;
+      if (alreadyInCity) {
+        world.jump(city.views.get(cityView)!);
+        city.select(cityView);
+      } else render(true);
+      highlight("orbit");
+      return;
+    }
     active = streets.get(key)!;
     const { place: p, layout } = active;
     const local = key.startsWith(prefix);
@@ -360,14 +421,13 @@ function start() {
     refresh.disabled = true;
     refresh.textContent = "Checking OpenStreetMap…";
     try {
-      const { fetchArea } = await import(
-        "../../packages/world-sdk/import-map.ts"
-      );
+      const { fetchArea } =
+        await import("../../packages/world-sdk/import-map.ts");
       const next = await fetchArea(
         previous.bounds,
         new AbortController().signal,
       );
-      if (active !== target) return;
+      if (cityView || active !== target) return;
       const replacement = replaceBaseline(previous, next);
       check({ place: target.place, layout: replacement });
       target.layout = replacement;
@@ -388,14 +448,25 @@ function start() {
     dialog.showModal();
     try {
       openMap ??= picker();
-      openMap.open(active, streets.values(), point, zoom);
+      openMap.open(
+        cityView ? undefined : active,
+        streets.values(),
+        point ?? (cityView ? city?.focus() : undefined),
+        zoom,
+      );
     } catch (error) {
       console.error(error);
       el("mapHelp").textContent = "Map could not start. " + String(error);
     }
   }
   el("new").onclick = () => newStreet();
-  el("worldMap").onclick = atlas(streets, (key) => show(key), newStreet);
+  el("worldMap").onclick = atlas(
+    streets,
+    (key) => show(key),
+    newStreet,
+    city?.points,
+    () => places.value,
+  );
   el("cancel").onclick = () => dialog.close();
   let pending: AbortController | undefined;
   function busy(value: boolean) {
@@ -437,9 +508,8 @@ function start() {
         busy(true);
         el("error").textContent = "";
         try {
-          const { fetchArea, areaScene } = await import(
-            "../../packages/world-sdk/import-map.ts"
-          );
+          const { fetchArea, areaScene } =
+            await import("../../packages/world-sdk/import-map.ts");
           controller.signal.throwIfAborted();
           const area = await fetchArea(bounds, controller.signal);
           controller.signal.throwIfAborted();
@@ -555,33 +625,33 @@ function start() {
   modes.forEach(
     (btn) =>
       (btn.onclick = () => {
-        world.view(btn.dataset.mode!);
+        if (cityView) world.orient(btn.dataset.mode === "plan");
+        else world.view(btn.dataset.mode!);
         highlight(btn.dataset.mode!);
       }),
   );
+  el("resetView").onclick = () => {
+    world.view("orbit");
+    highlight("orbit");
+  };
   el("traffic").onclick = () =>
     (el("traffic").textContent = world.toggle()
       ? "Ⅱ Pause traffic"
       : "▷ Play traffic");
   if (!timer) output.textContent = "";
-  const requested = new URLSearchParams(location.search).get("place");
-  if (places.value)
-    show(
-      requested && streets.has(requested)
-        ? requested
-        : ([...streets].find(([, s]) => s.layout.type === "area")?.[0] ??
-            places.value),
-    );
-  else newStreet();
+  const params = new URLSearchParams(location.search);
+  const requested = params.get("place");
+  if (requested && streets.has(requested)) show(requested);
+  else if (city) {
+    const key = viewKey(params.get("view") ?? "City centre");
+    show(city.points.has(key) ? key : cityKey);
+  } else if (places.value) {
+    show(places.value);
+    if (requested === cityKey)
+      message("Akure South model unavailable. See blender/README.md.");
+  } else newStreet();
 }
-async function launch() {
-  if (new URLSearchParams(location.search).get("place") === "akure-south") {
-    output.textContent = "";
-    const { openCity } = await import("./city.ts");
-    await openCity();
-  } else start();
-}
-launch().catch((e) => {
+start().catch((e) => {
   output.textContent = "Unable to start the viewer. " + e;
   console.error(e);
 });

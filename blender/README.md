@@ -1,8 +1,8 @@
 # Akure South
 
-Open **Explore Akure South in 3D** in the studio or visit `/?place=akure-south`.
-The standalone city view loads the model on demand. It overlaps the small
-Akure editor samples, so it is kept separate from editable neighbourhoods.
+Open the homepage or visit `/?place=akure-south&view=5th+Street`. The city
+and nearby editable places share one geographic origin and camera. The viewer
+masks city surfaces under editable places to avoid duplicate buildings.
 
 To rebuild with Blender 5.3, run from the project root with Blender on PATH:
 
@@ -26,4 +26,10 @@ under ODbL. Terrain from SRTM via BlenderGIS. The GLB has no satellite texture.
 Git ignores all `.glb` files. On a fresh checkout, copy the generated model to
 `world/south-west/ondo/akure/akure-south/city.glb` or regenerate it from the
 local Blender file before building. Without the model the studio still builds,
-the city view displays setup instructions, and the model test skips.
+city links fall back to a sample scene, and the model test skips.
+
+The generator also writes `streets.json` beside the GLB. Commit the JSON when
+updating city data. Each name maps to segments [x1, z1, x2, z2] in model metres.
+Names come from BlenderGIS vertex groups common to both ends of a highway edge.
+Signs show mapped names and shared nodes, not surveyed sign locations. The
+distance readout measures straight-line ground distance from the camera target.

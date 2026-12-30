@@ -18,7 +18,7 @@ canvas {
   cursor: crosshair;
 }
 header,
-section,
+#scenePanel,
 footer,
 output {
   position: fixed;
@@ -35,7 +35,7 @@ header > * {
   pointer-events: auto;
 }
 .brand,
-section,
+#scenePanel,
 nav,
 dialog,
 header button {
@@ -95,12 +95,46 @@ header button {
   font-size: 15px;
   border-radius: 14px;
 }
-section {
-  left: 24px;
+#scenePanel {
   top: 88px;
+  right: 24px;
+  margin: 0;
+  z-index: 2;
+}
+#scenePanel > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 42px;
+  padding: 10px 18px;
+  color: #006a4d;
+  font-size: 14px;
+  list-style: none;
+  border-radius: 16px;
+}
+#scenePanel > summary::-webkit-details-marker {
+  display: none;
+}
+#scenePanel > summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+#scenePanel[open] > summary::after {
+  transform: translateY(2px) rotate(225deg);
+}
+#scenePanel > summary:hover {
+  background: #ecf1ed;
+}
+section {
+  border-top: 1px solid #d5e0da;
   width: 285px;
   padding: 18px;
-  max-height: calc(100dvh - 205px);
+  max-height: calc(100dvh - 247px);
   overflow: auto;
 }
 small {
@@ -110,7 +144,7 @@ small {
   font-weight: 750;
 }
 #places {
-  font-size: 23px;
+  font-size: 18px;
   letter-spacing: -0.8px;
   background: transparent;
   padding: 4px 0;
@@ -153,6 +187,7 @@ label select {
   font-weight: 400;
 }
 footer {
+  z-index: 1;
   bottom: 22px;
   left: 50%;
   transform: translateX(-50%);
@@ -168,7 +203,16 @@ output {
   display: inline-block;
   margin: 0 0 9px;
 }
+#inputMode {
+  padding: 3px 6px;
+  margin-right: 6px;
+  font-size: 13px;
+  background: #fffefa;
+  color: #172f2a;
+}
 nav {
+  width: fit-content;
+  margin: auto;
   padding: 6px;
   display: flex;
   gap: 3px;
@@ -208,18 +252,32 @@ output:empty {
     left: 10px;
     right: 10px;
   }
-  section {
+  #scenePanel {
     top: 70px;
-    left: 10px;
+    right: 10px;
+  }
+  section {
     width: 230px;
     padding: 12px;
-    max-height: calc(100dvh - 145px);
+    max-height: calc(100dvh - 187px);
   }
   footer {
     bottom: 10px;
   }
   footer p {
     display: none;
+  }
+  @media (pointer: fine) {
+    footer .inputHelp {
+      display: inline-block;
+      padding: 3px;
+    }
+    #inputHint {
+      display: none;
+    }
+    #inputMode {
+      margin: 0;
+    }
   }
   nav button,
   .row button {
@@ -335,7 +393,8 @@ dialog:has(form[inert]) {
 }
 #directory {
   display: flex;
-  gap: 8px;
+  flex-direction: column;
+  gap: 5px;
   overflow: auto;
   padding: 12px 0;
 }
@@ -419,21 +478,173 @@ dialog:has(form[inert]) {
   margin-top: 10px;
   width: 100%;
 }
-.cityLink {
-  display: block;
-  margin: 6px 0 10px;
-  font-weight: 650;
-  color: #006a4d;
+.streetSearch {
+  position: relative;
+  margin-top: 10px;
 }
-.cityPanel h1 {
-  margin: 2px 0;
-  letter-spacing: -0.8px;
+.streetSearch input {
+  background: white;
+  border: 1px solid #a2bab0;
 }
-.cityPanel select {
+.streetResults {
+  position: absolute;
+  top: 100%;
   width: 100%;
-  margin: 8px 0;
+  max-height: 160px;
+  overflow: auto;
+  background: white;
+  box-shadow: 0 6px 18px #132e2833;
+  border-radius: 10px;
+  padding: 5px;
+  z-index: 1;
 }
-.cityPanel a {
-  color: #006a4d;
-  font-size: 12px;
+.streetResults button {
+  display: block;
+  text-align: left;
+  width: 100%;
+  background: white;
+}
+.streetResults button:is(:hover, :focus) {
+  background: #e2f3ec;
+}
+.streetInfo {
+  border-top: 1px solid #d5e0da;
+  padding: 9px 0;
+  margin-bottom: 4px;
+  font-weight: 650;
+}
+.streetInfo small {
+  font-size: 10px;
+}
+.cityCrosshair,
+.cityCompass,
+.streetSign {
+  position: fixed;
+}
+.cityCrosshair {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border: 2px solid white;
+  background: #00664d;
+  box-shadow:
+    0 0 0 1px #143d35,
+    0 2px 6px #0006;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.cityCompass {
+  top: 88px;
+  left: 24px;
+  background: #fffefa;
+  border-radius: 50%;
+  width: 48px;
+  height: 48px;
+  box-shadow: 0 3px 10px #10282140;
+  text-align: center;
+  font-weight: 800;
+  font-size: 11px;
+  padding: 2px;
+  pointer-events: none;
+}
+.cityCompass:after {
+  content: "";
+  display: block;
+  width: 15px;
+  height: 23px;
+  margin: -2px auto;
+  background: linear-gradient(to right, #00865a 50%, #004d39 50%);
+  clip-path: polygon(50% 0, 100% 100%, 50% 76%, 0 100%);
+}
+.streetSign {
+  transform: translate(-50%, -100%);
+  padding-bottom: 20px;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px #132e2859);
+}
+.streetSign:after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: calc(50% - 1.5px);
+  background: #fdfbf5;
+  border: 1px solid #28483f;
+  width: 2px;
+  height: 19px;
+}
+.streetSign button {
+  pointer-events: auto;
+  display: block;
+  margin: auto;
+  white-space: nowrap;
+  background: #00543f;
+  color: white;
+  border: 1px solid white;
+  box-shadow: 0 0 0 1px #004334;
+  border-radius: 5px;
+  font: 650 13px/16px system-ui;
+  padding: 4px 10px;
+}
+.streetSign button + button {
+  margin-top: 1px;
+}
+.streetSign.chosen button,
+.streetSign button:hover {
+  color: #172f2a;
+  background: #ffce57;
+}
+@media (max-width: 680px), (max-height: 580px) {
+  .cityCompass {
+    left: 10px;
+    top: 68px;
+  }
+  .streetSearch input {
+    padding: 7px;
+    font-size: 14px;
+  }
+  .streetInfo {
+    padding: 4px 0;
+  }
+  .streetResults {
+    max-height: 18dvh;
+  }
+}
+.atlasGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 245px;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+.atlasPlaces {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 52dvh;
+}
+#filterPlaces {
+  margin: 0;
+}
+
+#directory button {
+  text-align: left;
+  font-size: 13px;
+}
+#directory button[aria-current="true"],
+#directory button.onMap {
+  background: #006a4d;
+  color: white;
+}
+
+@media (max-width: 680px) {
+  .atlasGrid {
+    grid-template-columns: 1fr;
+  }
+  #overview {
+    height: 35dvh;
+  }
+  .atlasPlaces {
+    height: 25dvh;
+  }
 }

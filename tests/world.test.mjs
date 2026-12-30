@@ -80,3 +80,31 @@ test("proposals round trip separately and survive same-footprint refresh", () =>
   check(JSON.parse(JSON.stringify({ ...west, layout: after })));
   assert.throws(() => replaceBaseline(before, east.layout));
 });
+
+test("Akure city and street jumps use the same projected scene positions", async () => {
+  const { regionalPlaces, geographicPoint } =
+    await import("../packages/world-sdk/region.ts");
+  const region = {
+    origin: { lat: 7.23646209054, lng: 5.18342237 },
+    contains: (x, z) => Math.abs(x) < 6400 && Math.abs(z) < 4100,
+  };
+  const street = (dir) => ({
+    place: JSON.parse(readFileSync(dir + "/place.json")),
+    layout: JSON.parse(readFileSync(dir + "/base/layout.json")),
+  });
+  const oda = street("world/south-west/ondo/oda/oda-junction");
+  const demo = street("world/south-west/ondo/akure/market-street-demo");
+  const all = [east, west, oda, demo];
+  for (const active of [undefined, east, oda]) {
+    assert.deepEqual(regionalPlaces(region, all, active), [east, west, oda]);
+  }
+  assert.deepEqual(regionalPlaces(region, all, demo), [oda, demo]);
+  for (const item of all) {
+    const { x, z } = placement(region.origin, item);
+    const { lat, lng } = geographicPoint(region.origin, x, z);
+    assert.ok(
+      Math.abs(lat - origin(item).lat) < 1e-9 &&
+        Math.abs(lng - origin(item).lng) < 1e-9,
+    );
+  }
+});
