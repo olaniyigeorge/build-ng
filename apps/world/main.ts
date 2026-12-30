@@ -574,9 +574,14 @@ function start() {
     );
   else newStreet();
 }
-try {
-  start();
-} catch (e) {
+async function launch() {
+  if (new URLSearchParams(location.search).get("place") === "akure-south") {
+    output.textContent = "";
+    const { openCity } = await import("./city.ts");
+    await openCity();
+  } else start();
+}
+launch().catch((e) => {
   output.textContent = "Unable to start the viewer. " + e;
   console.error(e);
-}
+});

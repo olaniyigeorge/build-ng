@@ -419,3 +419,21 @@ dialog:has(form[inert]) {
   margin-top: 10px;
   width: 100%;
 }
+.cityLink {
+  display: block;
+  margin: 6px 0 10px;
+  font-weight: 650;
+  color: #006a4d;
+}
+.cityPanel h1 {
+  margin: 2px 0;
+  letter-spacing: -0.8px;
+}
+.cityPanel select {
+  width: 100%;
+  margin: 8px 0;
+}
+.cityPanel a {
+  color: #006a4d;
+  font-size: 12px;
+}

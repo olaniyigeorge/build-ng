@@ -1,0 +1,292 @@
+"""Build a static, metre-scale GLB from the Akure South BlenderGIS export."""
+
+import json
+import math
+import random
+import struct
+from pathlib import Path
+
+import bpy
+import numpy as np
+from mathutils.geometry import tessellate_polygon
+from mathutils import Vector
+
+scene = bpy.context.scene
+assert scene["SRID"] == "EPSG:3857" and scene["scale"] == 1
+root = Path(__file__).resolve().parent
+out = root.parent / "world/south-west/ondo/akure/akure-south"
+out.mkdir(parents=True, exist_ok=True)
+scale = math.cos(math.radians(scene["latitude"]))
+rng = random.Random(42)
+ground = scene.objects["EXPORT_GOOGLE_SAT_WM"].data
+xmin, ymin, _ = np.min([v.co[:] for v in ground.vertices], axis=0)
+xmax, ymax, _ = np.max([v.co[:] for v in ground.vertices], axis=0)
+image = bpy.data.images["srtm_bgis.tif.001"]
+image.filepath = str(root / "srtm_bgis.tif")
+image.reload()
+cols, rows = image.size
+assert cols and rows
+grid = np.array(image.pixels[:]).reshape(rows, cols, 4)[:, :, 0]
+uv = ground.uv_layers["demUVmap.001"].data
+u, v = uv[0].uv
+du, dv = uv[2].uv.x - u, uv[2].uv.y - v
+
+
+# Use one SRTM displacement. Recompute bases instead of using doubled Z values.
+def sample(x, y):
+    i = min(cols - 1.00001, max(0, (u + du * (x - xmin) / (xmax - xmin)) * cols - 0.5))
+    j = min(rows - 1.00001, max(0, (v + dv * (y - ymin) / (ymax - ymin)) * rows - 0.5))
+    a, b = int(i), int(j)
+    p, q = i - a, j - b
+    return (grid[b, a] * (1 - p) + grid[b, a + 1] * p) * (1 - q) + (
+        grid[b + 1, a] * (1 - p) + grid[b + 1, a + 1] * p
+    ) * q
+
+
+datum = round(sample(0, 0))
+# Match the terrain's triangle diagonals for roads and foundations.
+nx, ny = cols - 1, rows - 1
+dx, dy = (xmax - xmin) / nx, (ymax - ymin) / ny
+heights = [
+    [sample(xmin + i * dx, ymin + j * dy) - datum for i in range(cols)]
+    for j in range(rows)
+]
+
+
+def level(x, y):
+    i, j = (
+        min(nx - 1e-7, max(0, (x - xmin) / dx)),
+        min(ny - 1e-7, max(0, (y - ymin) / dy)),
+    )
+    a, b = int(i), int(j)
+    p, q = i - a, j - b
+    lo, hi = heights[b], heights[b + 1]
+    if p + q <= 1:
+        return lo[a] * (1 - p - q) + lo[a + 1] * p + hi[a] * q
+    return hi[a + 1] * (p + q - 1) + lo[a + 1] * (1 - q) + hi[a] * (1 - p)
+
+
+# Indexed primitives with linear vertex colours keep the city to four draw calls.
+doc = dict(
+    asset=dict(version="2.0"),
+    scene=0,
+    scenes=[dict(nodes=[])],
+    nodes=[],
+    meshes=[],
+    bufferViews=[],
+    accessors=[],
+    materials=[
+        dict(
+            doubleSided=True,
+            pbrMetallicRoughness=dict(metallicFactor=0, roughnessFactor=1),
+        )
+    ],
+)
+blob = bytearray()
+
+
+def accessor(data, dtype, kind, code, **extra):
+    arr = np.asarray(data, dtype=dtype)
+    doc["bufferViews"].append(
+        dict(buffer=0, byteOffset=len(blob), byteLength=arr.nbytes)
+    )
+    blob.extend(arr.tobytes())
+    blob.extend(b"\0" * (-len(blob) % 4))
+    if kind == "VEC3":
+        extra.update(min=arr.min(axis=0).tolist(), max=arr.max(axis=0).tolist())
+    doc["accessors"].append(
+        dict(
+            bufferView=len(doc["bufferViews"]) - 1,
+            componentType=code,
+            count=arr.size if kind == "SCALAR" else len(arr),
+            type=kind,
+            **extra,
+        )
+    )
+    return len(doc["accessors"]) - 1
+
+
+pos, colors, faces = [], [], []
+
+
+def vertex(x, y, z, color):
+    pos.append((x * scale, z, -y * scale))
+    colors.append(color)
+    return len(pos) - 1
+
+
+def finish(name):
+    print(name, len(pos), len(faces))
+    assert len(faces) and np.isfinite(pos).all()
+    attrs = dict(
+        POSITION=accessor(pos, "<f4", "VEC3", 5126),
+        COLOR_0=accessor(colors, "u1", "VEC4", 5121, normalized=True),
+    )
+    primitive = dict(
+        attributes=attrs, indices=accessor(faces, "<u4", "SCALAR", 5125), material=0
+    )
+    idx = len(doc["nodes"])
+    doc["scenes"][0]["nodes"].append(idx)
+    doc["nodes"].append(dict(name=name, mesh=idx))
+    doc["meshes"].append(dict(primitives=[primitive]))
+    pos.clear()
+    colors.clear()
+    faces.clear()
+
+
+def rgb(hexcode):
+    return tuple(round((n / 255) ** 2.2 * 255) for n in bytes.fromhex(hexcode)) + (255,)
+
+
+for j, row in enumerate(heights):
+    for i, h in enumerate(row):
+        tint = max(0, min(1, (h + 22) / 70))
+        k = vertex(
+            xmin + i * dx,
+            ymin + j * dy,
+            h,
+            (
+                round(111 - 70 * tint),
+                round(130 - 53 * tint),
+                round(64 - 33 * tint),
+                255,
+            ),
+        )
+        if i and j:
+            faces.extend([(k - cols - 1, k - cols, k - 1), (k - cols, k, k - 1)])
+finish("Terrain")
+
+
+def tags(obj, vert):
+    return [obj.vertex_groups[g.group].name for g in vert.groups]
+
+
+for source, name in [("Ways:waterway", "Waterways"), ("Ways:highway.001", "Roads")]:
+    obj = scene.objects[source]
+    verts = obj.data.vertices
+    for edge in obj.data.edges:
+        a, b = (verts[k] for k in edge.vertices)
+        x, y, _ = a.co
+        ex, ey, _ = b.co
+        if (
+            max(x, ex) < xmin
+            or min(x, ex) > xmax
+            or max(y, ey) < ymin
+            or min(y, ey) > ymax
+        ):
+            continue
+        kind = next(
+            (t.split("=")[1] for t in tags(obj, a) if t.startswith("Tag:highway=")), ""
+        )
+        major = kind.startswith(("primary", "secondary", "tertiary"))
+        width = 9 if major else 2 if kind in ("footway", "path") else 5
+        color = rgb(
+            "357e95" if name == "Waterways" else "51565a" if major else "827970"
+        )
+        length = math.hypot(ex - x, ey - y)
+        if length < 0.01:
+            continue
+        ux, uy = (ex - x) / length, (ey - y) / length
+        steps = math.ceil(length / 6)
+        prev = None
+        for i in range(steps + 1):
+            dist = (length + width * 0.5) * i / steps - width * 0.25
+            cx, cy = x + dist * ux, y + dist * uy
+            if not (xmin <= cx <= xmax and ymin <= cy <= ymax):
+                prev = None
+                continue
+            for side in (-width / 2, width / 2):
+                px, py = cx - uy * side, cy + ux * side
+                k = vertex(
+                    px,
+                    py,
+                    level(px, py)
+                    + (0.14 if name == "Waterways" else 0.4 if major else 0.29),
+                    color,
+                )
+            if prev is not None:
+                faces.extend([(prev - 1, k - 1, prev), (prev, k - 1, k)])
+            prev = k
+    finish(name)
+
+walls = list(map(rgb, "e2c7a2 d9c8b5 eadbc2 c6b095 cfaa85".split()))
+roofs = list(
+    map(rgb, "994b38 b55f45 864839 874739 758083 6c7478 a69b88 625f5b".split())
+)
+obj = scene.objects["Areas:building.001"]
+verts = obj.data.vertices
+count = 0
+landmarks = {}
+for poly in obj.data.polygons:
+    if poly.normal.z < 0.999 or poly.area < 0.1:
+        continue
+    ids = list(poly.vertices)
+    n = len(ids)
+    xy = [verts[k].co[:2] for k in ids]
+    x, y, _ = poly.center
+    if not (xmin <= x <= xmax and ymin <= y <= ymax):
+        continue
+    # BlenderGIS writes the base ring immediately before the roof ring.
+    base = [verts[k].co for k in range(min(ids) - n, min(ids))]
+    height = poly.center.z - max(p.z for p in base)
+    if not 1 <= height <= 150:
+        height = 6
+    levels = [level(*p) for p in xy]
+    top = max(levels) + height
+    wall, roof = rng.choice(walls), rng.choice(roofs)
+    start = len(pos)
+    for (px, py), h in zip(xy, levels):
+        vertex(px, py, min(levels) - 1, wall)
+        vertex(px, py, top, wall)
+    cap = len(pos)
+    for px, py in xy:
+        vertex(px, py, top, roof)
+    for i in range(n):
+        a, b = start + 2 * i, start + 2 * ((i + 1) % n)
+        faces.extend([(a, b, a + 1), (a + 1, b, b + 1)])
+    if (
+        n == 4
+        and poly.area < 650
+        and all(
+            (xy[i][0] - x) * (xy[(i + 1) % n][1] - y)
+            > (xy[i][1] - y) * (xy[(i + 1) % n][0] - x)
+            for i in range(n)
+        )
+    ):
+        peak = vertex(x, y, top + min(2.5, math.sqrt(poly.area) * 0.16), roof)
+        faces.extend((cap + i, cap + (i + 1) % n, peak) for i in range(n))
+    else:
+        for tri in tessellate_polygon([[Vector(p) for p in xy]]):
+            faces.append(tuple(cap + k for k in tri))
+    count += 1
+    for tag in tags(obj, verts[ids[0]]):
+        if tag.startswith("Name:") and tag[5:] in (
+            "Akure Central Mosque",
+            "Adegbemile Cultural Centre",
+            "Akure Sports Stadium",
+        ):
+            landmarks[tag[5:]] = [round(x * scale), round(top), round(-y * scale)]
+finish("Buildings")
+meta = dict(
+    buildings=count,
+    landmarks=landmarks,
+    latitude=scene["latitude"],
+    longitude=scene["longitude"],
+    elevation=datum,
+    width=round((xmax - xmin) * scale),
+    depth=round((ymax - ymin) * scale),
+)
+doc["scenes"][0]["extras"] = meta
+doc["buffers"] = [dict(byteLength=len(blob))]
+header = json.dumps(doc, separators=(",", ":")).encode()
+header += b" " * (-len(header) % 4)
+with (out / "city.glb").open("wb") as f:
+    f.write(
+        struct.pack(
+            "<4sIIII", b"glTF", 2, 28 + len(header) + len(blob), len(header), 0x4E4F534A
+        )
+    )
+    f.write(header)
+    f.write(struct.pack("<II", len(blob), 0x004E4942))
+    f.write(blob)
+print(meta)

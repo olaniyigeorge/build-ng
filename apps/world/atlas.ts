@@ -71,6 +71,15 @@ export function atlas(
         .addTo(layers)
         .on("click", jump);
     }
+    const city = document.createElement("button");
+    city.textContent = "Akure South · 3D city";
+    city.onclick = () => location.assign("?place=akure-south");
+    list.append(city);
+    L.circleMarker([7.236462, 5.183422], { color: "#006a4d", radius: 7 })
+      .bindTooltip(city.textContent)
+      .addTo(layers)
+      .on("click", () => city.click());
+    positions.extend([7.236462, 5.183422]);
     if (positions.isValid())
       map.fitBounds(positions, {
         padding: [40, 40],

@@ -68,7 +68,11 @@ test("New scene opens a usable Leaflet map and populates coverage", async () => 
     (key) => (selected = key),
     () => {},
   )();
-  assert.equal(el("directory").children.length, 2);
+  assert.equal(el("directory").children.length, 3);
+  assert.equal(
+    el("directory").lastElementChild.textContent,
+    "Akure South · 3D city",
+  );
   el("directory").children[1].click();
   assert.equal(selected, "b");
   window.close();
