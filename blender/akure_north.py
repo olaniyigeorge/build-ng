@@ -29,23 +29,85 @@ def raster(grid, i, j):
     ) * q
 
 
-class North:
+def read_terrain(path):
+    """Read the regular metre grid and origin from a sibling BuildNG GLB."""
+    with path.open("rb") as f:
+        f.seek(12)
+        length, kind = struct.unpack("<II", f.read(8))
+        assert kind == 0x4E4F534A
+        doc = json.loads(f.read(length))
+        meta = doc["scenes"][0]["extras"]
+        accessor = doc["accessors"][
+            doc["meshes"][0]["primitives"][0]["attributes"]["POSITION"]
+        ]
+        view = doc["bufferViews"][accessor["bufferView"]]
+        f.seek(8 + view.get("byteOffset", 0), 1)
+        vertices = np.frombuffer(f.read(view["byteLength"]), "<f4").reshape(-1, 3)
+    cols = np.count_nonzero(vertices[:, 2] == vertices[0, 2])
+    grid = vertices[:, 1].reshape(-1, cols)
+    return meta, accessor, grid
+
+
+class OsmWays:
+    def overlap(self, x, y):
+        return False
+
+    def coords(self, way):
+        points = []
+        for p in way["geometry"]:
+            x = (math.radians(p["lon"]) * R - self.mx) * self.scale
+            y = (
+                math.asinh(math.tan(math.radians(p["lat"]))) * R - self.my
+            ) * self.scale
+            if not points or points[-1] != (x, y):
+                points.append((x, y))
+        return points
+
+    def edges(self, kind):
+        for way in self.ways:
+            t = way["tags"]
+            if not t.get(kind) or t.get("area") == "yes":
+                continue
+            points = self.coords(way)
+            for a, b in pairwise(points):
+                yield a, b, t[kind], [t["name"]] if t.get("name") else []
+
+    def buildings(self):
+        for way in self.ways:
+            tags = way["tags"]
+            if not tags.get("building") or tags["building"] == "no":
+                continue
+            xy = self.coords(way)
+            if len(xy) < 4 or xy[0] != xy[-1]:
+                continue
+            xy.pop()
+            x = sum(p[0] for p in xy) / len(xy)
+            y = sum(p[1] for p in xy) / len(xy)
+            xmin, ymin, xmax, ymax = self.bounds
+            if self.overlap(x, y) or not (xmin <= x <= xmax and ymin <= y <= ymax):
+                continue
+            area = sum(a * d - b * c for (a, b), (c, d) in zip(xy, xy[1:] + xy[:1])) / 2
+            if abs(area) < 0.1:
+                continue
+            if area < 0:
+                xy.reverse()
+            try:
+                height = (
+                    float(tags["height"].rstrip(" m"))
+                    if "height" in tags
+                    else 3 * float(tags.get("building:levels", 2))
+                )
+            except ValueError:
+                height = 6
+            yield xy, (x, y), abs(area), height, [tags.get("name", "")]
+
+
+class North(OsmWays):
     def __init__(self, scene, root, source):
-        south = root.parent / "world/south-west/ondo/akure/akure-south/city.glb"
-        with south.open("rb") as f:
-            f.seek(12)
-            length, kind = struct.unpack("<II", f.read(8))
-            assert kind == 0x4E4F534A
-            doc = json.loads(f.read(length))
-            meta = doc["scenes"][0]["extras"]
-            accessor = doc["accessors"][
-                doc["meshes"][0]["primitives"][0]["attributes"]["POSITION"]
-            ]
-            view = doc["bufferViews"][accessor["bufferView"]]
-            f.seek(8 + view.get("byteOffset", 0), 1)
-            vertices = np.frombuffer(f.read(view["byteLength"]), "<f4").reshape(-1, 3)
-        cols = np.count_nonzero(vertices[:, 2] == vertices[0, 2])
-        south_grid = vertices[:, 1].reshape(-1, cols)
+        meta, accessor, south_grid = read_terrain(
+            root.parent / "world/south-west/ondo/akure/akure-south/city.glb"
+        )
+        cols = south_grid.shape[1]
         self.lat, self.lng, self.datum = (
             meta["latitude"],
             meta["longitude"],
@@ -135,52 +197,3 @@ class North:
 
     def overlap(self, x, y):
         return x < self.east and self.bottom < y < self.top
-
-    def coords(self, way):
-        points = []
-        for p in way["geometry"]:
-            x = (math.radians(p["lon"]) * R - self.mx) * self.scale
-            y = (
-                math.asinh(math.tan(math.radians(p["lat"]))) * R - self.my
-            ) * self.scale
-            if not points or points[-1] != (x, y):
-                points.append((x, y))
-        return points
-
-    def edges(self, kind):
-        for way in self.ways:
-            t = way["tags"]
-            if not t.get(kind) or t.get("area") == "yes":
-                continue
-            points = self.coords(way)
-            for a, b in pairwise(points):
-                yield a, b, t[kind], [t["name"]] if t.get("name") else []
-
-    def buildings(self):
-        for way in self.ways:
-            tags = way["tags"]
-            if not tags.get("building") or tags["building"] == "no":
-                continue
-            xy = self.coords(way)
-            if len(xy) < 4 or xy[0] != xy[-1]:
-                continue
-            xy.pop()
-            x = sum(p[0] for p in xy) / len(xy)
-            y = sum(p[1] for p in xy) / len(xy)
-            xmin, ymin, xmax, ymax = self.bounds
-            if self.overlap(x, y) or not (xmin <= x <= xmax and ymin <= y <= ymax):
-                continue
-            area = sum(a * d - b * c for (a, b), (c, d) in zip(xy, xy[1:] + xy[:1])) / 2
-            if abs(area) < 0.1:
-                continue
-            if area < 0:
-                xy.reverse()
-            try:
-                height = (
-                    float(tags["height"].rstrip(" m"))
-                    if "height" in tags
-                    else 3 * float(tags.get("building:levels", 2))
-                )
-            except ValueError:
-                height = 6
-            yield xy, (x, y), abs(area), height, [tags.get("name", "")]
