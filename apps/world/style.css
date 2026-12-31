@@ -648,3 +648,24 @@ dialog:has(form[inert]) {
     height: 25dvh;
   }
 }
+
+#coordinates {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+}
+#coordinates small {
+  display: block;
+  margin-top: 10px;
+}
+#coordinates :is(.focusPoint, .anchorPoint) {
+  white-space: pre-line;
+}
+#coordinates input {
+  width: 100%;
+  font-size: 12px;
+}
+#coordinates .comparison {
+  margin-top: 6px;
+  color: #006a4d;
+}
