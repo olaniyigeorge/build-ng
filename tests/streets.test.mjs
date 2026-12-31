@@ -7,6 +7,7 @@ import {
   streetCentre,
   junctions,
 } from "../apps/world/streets.ts";
+import { takeMeTo, matchScore } from "../apps/world/search.ts";
 import { wayfinding } from "../apps/world/wayfinding.ts";
 import streets from "../world/south-west/ondo/akure/akure-south/streets.json" with { type: "json" };
 
@@ -60,10 +61,13 @@ test("street search, signs and the centre readout share the same mapped geometry
     () => 0,
     (n) => visits.push(n),
   );
+  takeMeTo(document.querySelector("select"), (n) => visits.push(n));
   const input = document.querySelector("input");
   input.value = "oyeMEK";
   input.dispatchEvent(new window.Event("input"));
-  input.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter" }));
+  input.dispatchEvent(
+    new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true }),
+  );
   assert.deepEqual(visits, ["Oyemekun Road"]);
   const [x, y, z] = guide.views.get(visits[0]);
   const target = new T.Vector3(x, y, z);
@@ -81,5 +85,47 @@ test("street search, signs and the centre readout share the same mapped geometry
   assert.equal(visits.length, 2);
   document.querySelector("nav button").click();
   assert.ok(document.querySelector(".streetPins").hidden);
+  window.close();
+});
+
+test("Take Me To ranks campus aliases, abbreviations and minor typos", () => {
+  assert.ok(
+    matchScore("Federal University of Technology, Akure", "FUTA") <
+      matchScore("FUTA Bread", "futa"),
+  );
+  assert.equal(matchScore("Oyemekun Road", "oyemekun rd"), 0);
+  assert.equal(matchScore("5th Street", "5th St."), 0);
+  assert.ok(Number.isFinite(matchScore("Ijapo Estate", "IjpaO")));
+  assert.equal(matchScore("Full extent", "full"), Infinity);
+  assert.equal(matchScore("5th Street", "6th Street"), Infinity);
+});
+test("Go takes the best result, arrows allow alternatives and misses stay put", () => {
+  const { window } = new JSDOM(
+    "<select><option>Oda Road South</option><option>Oda Road</option><option>Ijapo Estate</option></select>",
+  );
+  const { document } = window;
+  globalThis.document = document;
+  const visits = [];
+  takeMeTo(document.querySelector("select"), (key) => visits.push(key));
+  const search = document.querySelector("input");
+  const go = document.querySelector("button");
+  search.value = "oda rd";
+  go.click();
+  assert.deepEqual(visits, ["Oda Road"]);
+  search.value = "zzunknown";
+  go.click();
+  assert.match(
+    document.querySelector(".streetResults").textContent,
+    /No mapped/,
+  );
+  assert.equal(visits.length, 1);
+  search.value = "oda";
+  search.dispatchEvent(new window.Event("input"));
+  for (let i = 0; i < 2; i++)
+    document.activeElement.dispatchEvent(
+      new window.KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }),
+    );
+  document.activeElement.click();
+  assert.equal(visits[1], "Oda Road South");
   window.close();
 });
