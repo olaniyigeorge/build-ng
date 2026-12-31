@@ -13,34 +13,57 @@ from mathutils import Vector
 from mathutils.geometry import tessellate_polygon
 
 scene = bpy.context.scene
-assert scene["SRID"] == "EPSG:3857" and scene["scale"] == 1
 root = Path(__file__).resolve().parent
 name = Path(bpy.data.filepath).stem
-if name not in {"akure_north", "akure_south"}:
-    raise ValueError("Expected akure_north.blend or akure_south.blend")
+if "--" in sys.argv:
+    name = sys.argv[sys.argv.index("--") + 1]
+southern = name in {"akure_southwest", "akure_oda"}
+if not southern:
+    assert scene["SRID"] == "EPSG:3857" and scene["scale"] == 1
+if not southern and name not in {"akure_north", "akure_south", "akure_northwest"}:
+    raise ValueError("Unknown Akure Blender source")
 out = root.parent / "world/south-west/ondo/akure" / name.replace("_", "-")
 out.mkdir(parents=True, exist_ok=True)
 rng = random.Random(42)
-north = None
-if name == "akure_north":
-    sys.dont_write_bytecode = True
-    sys.path.insert(0, str(root))
+osm = None
+northwest = name == "akure_northwest"
+offset_x = offset_y = 0
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(root))
+if southern:
+    from akure_southern import Southern
+
+    osm = Southern(out.parent, name, root / "source")
+elif name == "akure_north":
     from akure_north import North
 
-    source = root / "source" / "akure-north"
-    north = North(scene, root, source)
-    xmin, ymin, xmax, ymax = north.bounds
-    scale, datum = 1, north.datum
-    cols, rows, heights = north.cols, north.rows, north.heights
+    osm = North(scene, root, root / "source" / "akure-north")
+if osm:
+    latitude, longitude = osm.lat, osm.lng
+    xmin, ymin, xmax, ymax = osm.bounds
+    scale, datum = 1, osm.datum
+    cols, rows, heights = osm.cols, osm.rows, osm.heights
     nx, ny = cols - 1, rows - 1
     dx, dy = (xmax - xmin) / nx, (ymax - ymin) / ny
 else:
+    latitude, longitude = scene["latitude"], scene["longitude"]
     scale = math.cos(math.radians(scene["latitude"]))
     ground = scene.objects["EXPORT_GOOGLE_SAT_WM"].data
     xmin, ymin, _ = np.min([v.co[:] for v in ground.vertices], axis=0)
     xmax, ymax, _ = np.max([v.co[:] for v in ground.vertices], axis=0)
     image = bpy.data.images["srtm_bgis.tif.001"]
-    image.filepath = str(root / "srtm_bgis.tif")
+    if northwest:
+        from akure_northwest import Northwest
+
+        nw = Northwest(scene, out.parent)
+        offset_x, offset_y = nw.offset
+        xmin, xmax = xmin + offset_x, xmax + offset_x
+        ymin, ymax = ymin + offset_y, ymax + offset_y
+        latitude, longitude = nw.lat, nw.lng
+        scale = nw.scale
+    image.filepath = str(
+        root / ("akure_northwest_srtm.tif" if northwest else "srtm_bgis.tif")
+    )
     image.reload()
     cols, rows = image.size
     assert cols and rows
@@ -63,14 +86,28 @@ else:
             grid[b + 1, a] * (1 - p) + grid[b + 1, a + 1] * p
         ) * q
 
-    datum = round(sample(0, 0))
+    datum = nw.datum if northwest else round(sample(0, 0))
     # Match the terrain's triangle diagonals for roads and foundations.
-    nx, ny = cols - 1, rows - 1
+    if northwest:
+        assert (cols, rows) == (436, 275) and grid.min() > 200 and grid.max() < 600
+        # 40 cells per BlenderGIS map tile matches both shared boundaries.
+        nx, ny = 440, 280
+    else:
+        nx, ny = cols - 1, rows - 1
     dx, dy = (xmax - xmin) / nx, (ymax - ymin) / ny
     heights = [
-        [sample(xmin + i * dx, ymin + j * dy) - datum for i in range(cols)]
-        for j in range(rows)
+        [sample(xmin + i * dx, ymin + j * dy) - datum for i in range(nx + 1)]
+        for j in range(ny + 1)
     ]
+    cols, rows = nx + 1, ny + 1
+    if northwest:
+        heights = nw.join(heights, xmin, ymin, dx, dy)
+
+
+def overlap(x, y):
+    if northwest:
+        return nw.overlap(x, y)
+    return osm is not None and osm.overlap(x, y)
 
 
 def level(x, y):
@@ -172,7 +209,7 @@ for j, row in enumerate(heights):
                 255,
             ),
         )
-        if north and north.overlap(xmin + (i - 0.5) * dx, ymin + (j - 0.5) * dy):
+        if overlap(xmin + (i - 0.5) * dx, ymin + (j - 0.5) * dy):
             continue
         if i and j:
             faces.extend([(k - cols - 1, k - cols, k - 1), (k - cols, k, k - 1)])
@@ -183,9 +220,13 @@ def tags(obj, vert):
     return [obj.vertex_groups[g.group].name for g in vert.groups]
 
 
+def point(v):
+    return v.co.x + offset_x, v.co.y + offset_y
+
+
 def edges(source):
-    if north:
-        yield from north.edges(source.split(":")[1].split(".")[0])
+    if osm:
+        yield from osm.edges(source.split(":")[1].split(".")[0])
         return
     obj = scene.objects[source]
     verts = obj.data.vertices
@@ -193,14 +234,17 @@ def edges(source):
         a, b = (verts[k] for k in edge.vertices)
         shared = set(tags(obj, a)) & set(tags(obj, b))
         names = [tag[5:] for tag in sorted(shared) if tag.startswith("Name:")]
+        if northwest:
+            names = sorted({nw.road_names.get(n, n) for n in names})
         kind = next(
             (t.split("=")[1] for t in tags(obj, a) if t.startswith("Tag:highway=")), ""
         )
-        yield a.co[:2], b.co[:2], kind, names
+        yield point(a), point(b), kind, names
 
 
 streets = {}
-for source, name in [("Ways:waterway", "Waterways"), ("Ways:highway.001", "Roads")]:
+highway = "Ways:highway" if northwest else "Ways:highway.001"
+for source, name in [("Ways:waterway", "Waterways"), (highway, "Roads")]:
     for (x, y), (ex, ey), kind, names in edges(source):
         if (
             max(x, ex) < xmin
@@ -224,16 +268,18 @@ for source, name in [("Ways:waterway", "Waterways"), ("Ways:highway.001", "Roads
         for i in range(steps + 1):
             dist = (length + width * 0.5) * i / steps - width * 0.25
             cx, cy = x + dist * ux, y + dist * uy
-            if not (xmin <= cx <= xmax and ymin <= cy <= ymax) or (
-                north and north.overlap(cx, cy)
-            ):
+            if not (xmin <= cx <= xmax and ymin <= cy <= ymax) or overlap(cx, cy):
                 prev = None
                 continue
             if name == "Roads":
                 # Retain the exact shared nodes at junctions, without the
                 # visual overlap used to join the road ribbons.
                 px, py = (x, y) if i == 0 else (ex, ey) if i == steps else (cx, cy)
-                if xmin <= px <= xmax and ymin <= py <= ymax:
+                if (
+                    xmin <= px <= xmax
+                    and ymin <= py <= ymax
+                    and not (northwest and nw.overlap(px, py))
+                ):
                     ends.append([round(px * scale, 1), round(-py * scale, 1)])
             for side in (-width / 2, width / 2):
                 px, py = cx - uy * side, cy + ux * side
@@ -250,7 +296,11 @@ for source, name in [("Ways:waterway", "Waterways"), ("Ways:highway.001", "Roads
         if len(ends) > 1 and ends[0] != ends[-1]:
             for road in names:
                 streets.setdefault(road, []).append(ends[0] + ends[-1])
-    finish(name)
+    if name == "Waterways" and not faces:
+        pos.clear()
+        colors.clear()
+    else:
+        finish(name)
 
 with (out / "streets.json").open("w") as f:
     json.dump(streets, f, sort_keys=True, separators=(",", ":"))
@@ -263,19 +313,21 @@ roofs = list(
 
 
 def buildings():
-    if north:
-        yield from north.buildings()
+    if osm:
+        yield from osm.buildings()
         return
-    obj = scene.objects["Areas:building.001"]
+    obj = scene.objects["Areas:building" if northwest else "Areas:building.001"]
     verts = obj.data.vertices
     for poly in obj.data.polygons:
         if poly.normal.z < 0.999 or poly.area < 0.1:
             continue
         ids = list(poly.vertices)
         n = len(ids)
-        xy = [verts[k].co[:2] for k in ids]
+        xy = [point(verts[k]) for k in ids]
         x, y, _ = poly.center
-        if not (xmin <= x <= xmax and ymin <= y <= ymax):
+        x += offset_x
+        y += offset_y
+        if overlap(x, y) or not (xmin <= x <= xmax and ymin <= y <= ymax):
             continue
         # BlenderGIS writes the base ring immediately before the roof ring.
         base = [verts[k].co for k in range(min(ids) - n, min(ids))]
@@ -319,7 +371,13 @@ for xy, (x, y), area, height, names in buildings():
             faces.append(tuple(cap + k for k in tri))
     count += 1
     for tag in names:
-        if tag in (
+        if northwest and tag in nw.landmarks:
+            landmarks[nw.landmarks[tag]] = [
+                round(x * scale),
+                round(top),
+                round(-y * scale),
+            ]
+        elif tag in (
             "Akure Central Mosque",
             "Adegbemile Cultural Centre",
             "Akure Sports Stadium",
@@ -331,8 +389,8 @@ finish("Buildings")
 meta = dict(
     buildings=count,
     landmarks=landmarks,
-    latitude=north.lat if north else scene["latitude"],
-    longitude=north.lng if north else scene["longitude"],
+    latitude=latitude,
+    longitude=longitude,
     elevation=datum,
     width=round((xmax - xmin) * scale),
     depth=round((ymax - ymin) * scale),
