@@ -1,6 +1,7 @@
+import { type Pose, cameraFlight, pickGround, streetPose } from "./inspect.ts";
 import { inRegion, regionalPlaces, type Region } from "./region.ts";
 import { trackpadControls } from "./trackpad.ts";
-import { relief, sample, type Height } from "./terrain.ts";
+import { relief, sample, footprint, type Height } from "./terrain.ts";
 import { draper } from "./drape.ts";
 import { neighbours, origin, placement } from "./world.ts";
 import type { Street } from "./places.ts";
@@ -249,6 +250,11 @@ function vehicle(bus: boolean, color: number) {
 export function viewer(
   canvas: HTMLCanvasElement,
   placeAt: (along: number, offset: number) => void,
+  inspection: {
+    placing: () => boolean;
+    changed: (active: boolean) => void;
+    message: (text: string) => void;
+  },
 ) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -310,7 +316,39 @@ export function viewer(
   let dirty = true;
   let streetView = false;
   scene.add(sun.target);
+  let returning:
+    | { position: T.Vector3; target: T.Vector3; street: boolean; near: number }
+    | undefined;
+  let flight: ReturnType<typeof cameraFlight> | undefined;
+  let previousGround: number | undefined;
+  const cancelFlight = () => {
+    flight = undefined;
+  };
+  canvas.addEventListener("wheel", cancelFlight, {
+    capture: true,
+    passive: true,
+  });
+  canvas.addEventListener("gesturestart", cancelFlight);
+  controls.addEventListener("start", cancelFlight);
+  function finishInspection(restore = false) {
+    cancelFlight();
+    if (!returning) return;
+    const previous = returning;
+    returning = undefined;
+    previousGround = undefined;
+    streetView = previous.street;
+    camera.near = previous.near;
+    camera.updateProjectionMatrix();
+    if (restore) {
+      camera.position.copy(previous.position);
+      controls.target.copy(previous.target);
+      controls.update();
+    }
+    inspection.changed(false);
+    dirty = true;
+  }
   function view(mode: string) {
+    finishInspection();
     streetView = mode === "street";
     scene.fog = null;
     camera.near = region && !streetView ? 0.6 : 0.12;
@@ -381,6 +419,7 @@ export function viewer(
   let down = new T.Vector2();
   canvas.addEventListener("pointerdown", (e) => down.set(e.clientX, e.clientY));
   canvas.addEventListener("pointerup", (e) => {
+    if (!inspection.placing()) return;
     if (
       e.button !== 0 ||
       down.distanceTo(new T.Vector2(e.clientX, e.clientY)) > 4
@@ -405,7 +444,104 @@ export function viewer(
       placeAt(length / 2 - hit.z, hit.x);
     }
   });
+  // Scene surfaces replace the city within their footprints, including
+  // flat demos and local terrain with a user-selected exaggeration.
+  const localSurfaces = new Map<
+    T.Group,
+    (x: number, z: number, meshOnly: boolean) => number | undefined
+  >();
+  function localHeight(x: number, z: number, meshOnly = false) {
+    for (const sample of localSurfaces.values()) {
+      const h = sample(x, z, meshOnly);
+      if (h !== undefined) return h;
+    }
+  }
+  function groundHeight(x: number, z: number) {
+    return localHeight(x, z) ?? region?.height(x, z) ?? ground.position.y;
+  }
+  function inspect(x: number, z: number, clearance?: number, from?: Pose) {
+    const local = localHeight(x, z) !== undefined;
+    if (!local && region && !region.contains(x, z)) return false;
+    // Large destinations such as the shopping mall need more room to reach the facade.
+    const radius = clearance === undefined ? 33 : 120;
+    const buildings: T.Mesh[] = [];
+    if (!local)
+      region?.model.traverse((o) => {
+        if (o instanceof T.Mesh && o.name === "Buildings") {
+          const box = o.geometry.boundingBox;
+          if (
+            !box ||
+            (x >= box.min.x - radius &&
+              x <= box.max.x + radius &&
+              z >= box.min.z - radius &&
+              z <= box.max.z + radius)
+          )
+            buildings.push(o);
+        }
+      });
+    world.traverse((o) => {
+      if (o instanceof T.Mesh && o.userData.roof) buildings.push(o);
+    });
+    const pose = streetPose(
+      new T.Vector3(x, 0, z),
+      controls.getAzimuthalAngle(),
+      groundHeight,
+      buildings,
+      (u, v) =>
+        !region || region.contains(u, v) || localHeight(u, v) !== undefined,
+      clearance,
+      radius,
+    );
+    if (!pose) return false;
+    returning ??= {
+      position: camera.position.clone(),
+      target: controls.target.clone(),
+      street: streetView,
+      near: camera.near,
+    };
+    streetView = true;
+    camera.near = 0.12;
+    camera.updateProjectionMatrix();
+    if (from) {
+      camera.position.copy(from.position);
+      controls.target.copy(from.target);
+    }
+    inspection.changed(true);
+    const duration = window.matchMedia("(prefers-reduced-motion: reduce)")
+      .matches
+      ? 0
+      : 750;
+    previousGround = undefined;
+    flight = cameraFlight(camera, controls, pose, performance.now(), duration);
+    dirty = true;
+    return true;
+  }
+  canvas.addEventListener("dblclick", (event) => {
+    if (event.button !== 0 || inspection.placing()) return;
+    event.preventDefault();
+    const surfaces: T.Object3D[] = [];
+    region?.model.traverse((o) => {
+      if (o.name === "Terrain") surfaces.push(o);
+    });
+    world.traverse((o) => {
+      if (o.userData.ground) surfaces.push(o);
+    });
+    if (!region) surfaces.push(ground);
+    const hit = pickGround(
+      camera,
+      canvas,
+      event,
+      surfaces,
+      (x, z) => localHeight(x, z, true) !== undefined,
+    );
+    if (!hit || !inspect(hit.x, hit.z))
+      inspection.message("Double-click open ground in a modelled area.");
+  });
   renderer.setAnimationLoop((time) => {
+    if (flight && !flight(time)) {
+      flight = undefined;
+      previousGround = groundHeight(camera.position.x, camera.position.z);
+    }
     const animate = running && cars[0].parent === activeRoot;
     if (!dirty && !animate) {
       last = time;
@@ -447,6 +583,20 @@ export function viewer(
   let stream: () => void = () => {};
   controls.addEventListener("change", () => {
     dirty = true;
+    // Translate the camera and its focus together when panning up a slope.
+    if (returning && !flight && previousGround !== undefined) {
+      const { x, z } = camera.position;
+      if (!region || region.contains(x, z)) {
+        const floor = groundHeight(x, z);
+        const shift = Math.max(
+          floor - previousGround,
+          floor + 0.5 - camera.position.y,
+        );
+        camera.position.y += shift;
+        controls.target.y += shift;
+        previousGround = floor;
+      }
+    }
     if (region && !streetView) {
       camera.near = Math.max(0.15, controls.getDistance() / 100);
       camera.updateProjectionMatrix();
@@ -476,9 +626,24 @@ export function viewer(
     invalidate() {
       dirty = true;
     },
+    inspect,
+    inspectionHeight() {
+      if (!returning) return;
+      const { x, y, z } = camera.position;
+      if (region && !region.contains(x, z)) return;
+      return y - groundHeight(x, z);
+    },
+    back: () => finishInspection(true),
     orient(top: boolean) {
+      const inspecting = !!returning;
+      finishInspection();
+      if (inspecting && region) {
+        controls.target.y = groundHeight(controls.target.x, controls.target.z);
+      }
       const offset = new T.Vector3(0, 1, top ? 0.0001 : 1.25).setLength(
-        controls.getDistance(),
+        inspecting
+          ? Math.max(110, controls.getDistance())
+          : controls.getDistance(),
       );
       camera.position.copy(controls.target).add(offset);
       controls.update();
@@ -514,6 +679,7 @@ export function viewer(
       stream = () => {};
       mounted.forEach(dispose);
       mounted.clear();
+      localSurfaces.clear();
       world.clear();
       activeRoot.clear();
       activeRoot.rotation.y = 0;
@@ -553,6 +719,7 @@ export function viewer(
         for (const [item, group] of mounted) {
           if (!keep.has(item)) {
             dispose(group);
+            localSurfaces.delete(group);
             mounted.delete(item);
           }
         }
@@ -585,6 +752,20 @@ export function viewer(
           anchor.add(root);
           world.add(anchor);
           mounted.set(item, anchor);
+          const bounds = footprint(local);
+          localSurfaces.set(anchor, (px, pz, meshOnly) => {
+            // Flat street sketches have no separate ground mesh to raycast.
+            if (meshOnly && local.type !== "area" && !local.terrain) return;
+            const a = (px - x) / stretch,
+              b = (pz - z) / stretchZ;
+            const u = cos * a + sin * b,
+              v = -sin * a + cos * b;
+            if (
+              Math.abs(u) <= bounds.width / 2 &&
+              Math.abs(v) <= bounds.depth / 2
+            )
+              return height(u, v);
+          });
           if (local.type === "area") {
             root.add(
               district(
