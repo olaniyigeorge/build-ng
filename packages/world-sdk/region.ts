@@ -44,9 +44,4 @@ export function regionalPlaces(
   return Array.from(byId.values());
 }
 
-export function geographicPoint(base: Point, x: number, z: number): Point {
-  return {
-    lat: base.lat - z / 110600,
-    lng: base.lng + x / (111320 * Math.cos((base.lat * Math.PI) / 180)),
-  };
-}
+export { geographicPoint } from "./coordinates.ts";
