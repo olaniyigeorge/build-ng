@@ -1,56 +1,76 @@
-"""Build a static, metre-scale GLB from the Akure South BlenderGIS export."""
+"""Build a static, metre-scale GLB from the Akure BlenderGIS exports."""
 
 import json
 import math
 import random
 import struct
+import sys
 from pathlib import Path
 
 import bpy
 import numpy as np
-from mathutils.geometry import tessellate_polygon
 from mathutils import Vector
+from mathutils.geometry import tessellate_polygon
 
 scene = bpy.context.scene
 assert scene["SRID"] == "EPSG:3857" and scene["scale"] == 1
 root = Path(__file__).resolve().parent
-out = root.parent / "world/south-west/ondo/akure/akure-south"
+name = Path(bpy.data.filepath).stem
+if name not in {"akure_north", "akure_south"}:
+    raise ValueError("Expected akure_north.blend or akure_south.blend")
+out = root.parent / "world/south-west/ondo/akure" / name.replace("_", "-")
 out.mkdir(parents=True, exist_ok=True)
-scale = math.cos(math.radians(scene["latitude"]))
 rng = random.Random(42)
-ground = scene.objects["EXPORT_GOOGLE_SAT_WM"].data
-xmin, ymin, _ = np.min([v.co[:] for v in ground.vertices], axis=0)
-xmax, ymax, _ = np.max([v.co[:] for v in ground.vertices], axis=0)
-image = bpy.data.images["srtm_bgis.tif.001"]
-image.filepath = str(root / "srtm_bgis.tif")
-image.reload()
-cols, rows = image.size
-assert cols and rows
-grid = np.array(image.pixels[:]).reshape(rows, cols, 4)[:, :, 0]
-uv = ground.uv_layers["demUVmap.001"].data
-u, v = uv[0].uv
-du, dv = uv[2].uv.x - u, uv[2].uv.y - v
+north = None
+if name == "akure_north":
+    sys.dont_write_bytecode = True
+    sys.path.insert(0, str(root))
+    from akure_north import North
 
+    source = root / "source" / "akure-north"
+    north = North(scene, root, source)
+    xmin, ymin, xmax, ymax = north.bounds
+    scale, datum = 1, north.datum
+    cols, rows, heights = north.cols, north.rows, north.heights
+    nx, ny = cols - 1, rows - 1
+    dx, dy = (xmax - xmin) / nx, (ymax - ymin) / ny
+else:
+    scale = math.cos(math.radians(scene["latitude"]))
+    ground = scene.objects["EXPORT_GOOGLE_SAT_WM"].data
+    xmin, ymin, _ = np.min([v.co[:] for v in ground.vertices], axis=0)
+    xmax, ymax, _ = np.max([v.co[:] for v in ground.vertices], axis=0)
+    image = bpy.data.images["srtm_bgis.tif.001"]
+    image.filepath = str(root / "srtm_bgis.tif")
+    image.reload()
+    cols, rows = image.size
+    assert cols and rows
+    grid = np.array(image.pixels[:]).reshape(rows, cols, 4)[:, :, 0]
+    uv = ground.uv_layers["demUVmap.001"].data
+    u, v = uv[0].uv
+    du, dv = uv[2].uv.x - u, uv[2].uv.y - v
 
-# Use one SRTM displacement. Recompute bases instead of using doubled Z values.
-def sample(x, y):
-    i = min(cols - 1.00001, max(0, (u + du * (x - xmin) / (xmax - xmin)) * cols - 0.5))
-    j = min(rows - 1.00001, max(0, (v + dv * (y - ymin) / (ymax - ymin)) * rows - 0.5))
-    a, b = int(i), int(j)
-    p, q = i - a, j - b
-    return (grid[b, a] * (1 - p) + grid[b, a + 1] * p) * (1 - q) + (
-        grid[b + 1, a] * (1 - p) + grid[b + 1, a + 1] * p
-    ) * q
+    # Use one SRTM displacement. Recompute bases instead of using doubled Z values.
+    def sample(x, y):
+        i = min(
+            cols - 1.00001, max(0, (u + du * (x - xmin) / (xmax - xmin)) * cols - 0.5)
+        )
+        j = min(
+            rows - 1.00001, max(0, (v + dv * (y - ymin) / (ymax - ymin)) * rows - 0.5)
+        )
+        a, b = int(i), int(j)
+        p, q = i - a, j - b
+        return (grid[b, a] * (1 - p) + grid[b, a + 1] * p) * (1 - q) + (
+            grid[b + 1, a] * (1 - p) + grid[b + 1, a + 1] * p
+        ) * q
 
-
-datum = round(sample(0, 0))
-# Match the terrain's triangle diagonals for roads and foundations.
-nx, ny = cols - 1, rows - 1
-dx, dy = (xmax - xmin) / nx, (ymax - ymin) / ny
-heights = [
-    [sample(xmin + i * dx, ymin + j * dy) - datum for i in range(cols)]
-    for j in range(rows)
-]
+    datum = round(sample(0, 0))
+    # Match the terrain's triangle diagonals for roads and foundations.
+    nx, ny = cols - 1, rows - 1
+    dx, dy = (xmax - xmin) / nx, (ymax - ymin) / ny
+    heights = [
+        [sample(xmin + i * dx, ymin + j * dy) - datum for i in range(cols)]
+        for j in range(rows)
+    ]
 
 
 def level(x, y):
@@ -152,6 +172,8 @@ for j, row in enumerate(heights):
                 255,
             ),
         )
+        if north and north.overlap(xmin + (i - 0.5) * dx, ymin + (j - 0.5) * dy):
+            continue
         if i and j:
             faces.extend([(k - cols - 1, k - cols, k - 1), (k - cols, k, k - 1)])
 finish("Terrain")
@@ -161,14 +183,25 @@ def tags(obj, vert):
     return [obj.vertex_groups[g.group].name for g in vert.groups]
 
 
-streets = {}
-for source, name in [("Ways:waterway", "Waterways"), ("Ways:highway.001", "Roads")]:
+def edges(source):
+    if north:
+        yield from north.edges(source.split(":")[1].split(".")[0])
+        return
     obj = scene.objects[source]
     verts = obj.data.vertices
     for edge in obj.data.edges:
         a, b = (verts[k] for k in edge.vertices)
-        x, y, _ = a.co
-        ex, ey, _ = b.co
+        shared = set(tags(obj, a)) & set(tags(obj, b))
+        names = [tag[5:] for tag in sorted(shared) if tag.startswith("Name:")]
+        kind = next(
+            (t.split("=")[1] for t in tags(obj, a) if t.startswith("Tag:highway=")), ""
+        )
+        yield a.co[:2], b.co[:2], kind, names
+
+
+streets = {}
+for source, name in [("Ways:waterway", "Waterways"), ("Ways:highway.001", "Roads")]:
+    for (x, y), (ex, ey), kind, names in edges(source):
         if (
             max(x, ex) < xmin
             or min(x, ex) > xmax
@@ -176,9 +209,6 @@ for source, name in [("Ways:waterway", "Waterways"), ("Ways:highway.001", "Roads
             or min(y, ey) > ymax
         ):
             continue
-        kind = next(
-            (t.split("=")[1] for t in tags(obj, a) if t.startswith("Tag:highway=")), ""
-        )
         major = kind.startswith(("primary", "secondary", "tertiary"))
         width = 9 if major else 2 if kind in ("footway", "path") else 5
         color = rgb(
@@ -194,7 +224,9 @@ for source, name in [("Ways:waterway", "Waterways"), ("Ways:highway.001", "Roads
         for i in range(steps + 1):
             dist = (length + width * 0.5) * i / steps - width * 0.25
             cx, cy = x + dist * ux, y + dist * uy
-            if not (xmin <= cx <= xmax and ymin <= cy <= ymax):
+            if not (xmin <= cx <= xmax and ymin <= cy <= ymax) or (
+                north and north.overlap(cx, cy)
+            ):
                 prev = None
                 continue
             if name == "Roads":
@@ -216,10 +248,8 @@ for source, name in [("Ways:waterway", "Waterways"), ("Ways:highway.001", "Roads
                 faces.extend([(prev - 1, k - 1, prev), (prev, k - 1, k)])
             prev = k
         if len(ends) > 1 and ends[0] != ends[-1]:
-            shared = set(tags(obj, a)) & set(tags(obj, b))
-            for tag in sorted(shared):
-                if tag.startswith("Name:"):
-                    streets.setdefault(tag[5:], []).append(ends[0] + ends[-1])
+            for road in names:
+                streets.setdefault(road, []).append(ends[0] + ends[-1])
     finish(name)
 
 with (out / "streets.json").open("w") as f:
@@ -230,22 +260,34 @@ walls = list(map(rgb, "e2c7a2 d9c8b5 eadbc2 c6b095 cfaa85".split()))
 roofs = list(
     map(rgb, "994b38 b55f45 864839 874739 758083 6c7478 a69b88 625f5b".split())
 )
-obj = scene.objects["Areas:building.001"]
-verts = obj.data.vertices
+
+
+def buildings():
+    if north:
+        yield from north.buildings()
+        return
+    obj = scene.objects["Areas:building.001"]
+    verts = obj.data.vertices
+    for poly in obj.data.polygons:
+        if poly.normal.z < 0.999 or poly.area < 0.1:
+            continue
+        ids = list(poly.vertices)
+        n = len(ids)
+        xy = [verts[k].co[:2] for k in ids]
+        x, y, _ = poly.center
+        if not (xmin <= x <= xmax and ymin <= y <= ymax):
+            continue
+        # BlenderGIS writes the base ring immediately before the roof ring.
+        base = [verts[k].co for k in range(min(ids) - n, min(ids))]
+        height = poly.center.z - max(p.z for p in base)
+        names = [t[5:] for t in tags(obj, verts[ids[0]]) if t.startswith("Name:")]
+        yield xy, (x, y), poly.area, height, names
+
+
 count = 0
 landmarks = {}
-for poly in obj.data.polygons:
-    if poly.normal.z < 0.999 or poly.area < 0.1:
-        continue
-    ids = list(poly.vertices)
-    n = len(ids)
-    xy = [verts[k].co[:2] for k in ids]
-    x, y, _ = poly.center
-    if not (xmin <= x <= xmax and ymin <= y <= ymax):
-        continue
-    # BlenderGIS writes the base ring immediately before the roof ring.
-    base = [verts[k].co for k in range(min(ids) - n, min(ids))]
-    height = poly.center.z - max(p.z for p in base)
+for xy, (x, y), area, height, names in buildings():
+    n = len(xy)
     if not 1 <= height <= 150:
         height = 6
     levels = [level(*p) for p in xy]
@@ -263,32 +305,34 @@ for poly in obj.data.polygons:
         faces.extend([(a, b, a + 1), (a + 1, b, b + 1)])
     if (
         n == 4
-        and poly.area < 650
+        and area < 650
         and all(
             (xy[i][0] - x) * (xy[(i + 1) % n][1] - y)
             > (xy[i][1] - y) * (xy[(i + 1) % n][0] - x)
             for i in range(n)
         )
     ):
-        peak = vertex(x, y, top + min(2.5, math.sqrt(poly.area) * 0.16), roof)
+        peak = vertex(x, y, top + min(2.5, math.sqrt(area) * 0.16), roof)
         faces.extend((cap + i, cap + (i + 1) % n, peak) for i in range(n))
     else:
         for tri in tessellate_polygon([[Vector(p) for p in xy]]):
             faces.append(tuple(cap + k for k in tri))
     count += 1
-    for tag in tags(obj, verts[ids[0]]):
-        if tag.startswith("Name:") and tag[5:] in (
+    for tag in names:
+        if tag in (
             "Akure Central Mosque",
             "Adegbemile Cultural Centre",
             "Akure Sports Stadium",
+            "NURTW Secretariat",
+            "Ebenezer Hotel",
         ):
-            landmarks[tag[5:]] = [round(x * scale), round(top), round(-y * scale)]
+            landmarks[tag] = [round(x * scale), round(top), round(-y * scale)]
 finish("Buildings")
 meta = dict(
     buildings=count,
     landmarks=landmarks,
-    latitude=scene["latitude"],
-    longitude=scene["longitude"],
+    latitude=north.lat if north else scene["latitude"],
+    longitude=north.lng if north else scene["longitude"],
     elevation=datum,
     width=round((xmax - xmin) * scale),
     depth=round((ymax - ymin) * scale),
