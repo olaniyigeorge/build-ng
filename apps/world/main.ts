@@ -1,4 +1,5 @@
-import { connectCity, cityKey, viewKey } from "./city.ts";
+import { coordinatePanel } from "./coordinates.ts";
+import { connectCity, cityKey, northKey, viewKey } from "./city.ts";
 import { autoTerrain } from "./auto-terrain.ts";
 import {
   attachTerrain,
@@ -7,6 +8,7 @@ import {
 } from "../../packages/world-sdk/terrain.ts";
 import { atlas } from "./atlas.ts";
 import {
+  origin,
   overlaps,
   addition,
   replaceBaseline,
@@ -148,6 +150,11 @@ async function start() {
     console.warn(error);
     return undefined;
   });
+  const coordinates = coordinatePanel(
+    el("coordinates") as HTMLDetailsElement,
+    world.controls.target,
+  );
+  world.controls.addEventListener("change", coordinates.update);
   document.querySelector(".worldActions")!.removeAttribute("inert");
   async function loadGrid(street: Street, signal: AbortSignal) {
     const { elevationGrid } =
@@ -294,7 +301,11 @@ async function start() {
           ? key.slice(cityKey.length + 1)
           : "";
     const link = new URL(location.href);
-    link.searchParams.set("place", cityView ? cityKey : key);
+    const isNorth = city?.isNorth(cityView);
+    link.searchParams.set(
+      "place",
+      cityView ? (isNorth ? northKey : cityKey) : key,
+    );
     if (cityView) link.searchParams.set("view", cityView);
     else link.searchParams.delete("view");
     history.replaceState(null, "", link);
@@ -305,9 +316,14 @@ async function start() {
     if (cityView && city) {
       panel.hidden = true;
       document.body.classList.remove("placing");
-      el("status").textContent = "Akure South · Ondo";
+      el("status").textContent = isNorth
+        ? "Akure North · Ondo"
+        : cityView === "Full extent"
+          ? "Akure · Ondo"
+          : "Akure South · Ondo";
       el("location").textContent =
-        city.buildings.toLocaleString("en") + " buildings · SRTM terrain";
+        city.buildings.toLocaleString("en") +
+        " buildings across Akure · SRTM terrain";
       el("nearby").textContent =
         "BlenderGIS · Dimensions and road names are approximate.";
       el("credit").hidden = false;
@@ -319,6 +335,11 @@ async function start() {
         world.jump(city.views.get(cityView)!);
         city.select(cityView);
       } else render(true);
+      coordinates.select(
+        city.points.get(key)!.point,
+        city.region.origin,
+        city.region,
+      );
       highlight("orbit");
       return;
     }
@@ -368,6 +389,11 @@ async function start() {
     proposed = false;
     select("addition").value = "";
     render(true);
+    coordinates.select(
+      p.anchor,
+      world.region?.origin ?? origin(active),
+      world.region,
+    );
     highlight("orbit");
   }
   function create(street: Street) {
@@ -643,12 +669,17 @@ async function start() {
   const requested = params.get("place");
   if (requested && streets.has(requested)) show(requested);
   else if (city) {
-    const key = viewKey(params.get("view") ?? "City centre");
+    const key = viewKey(
+      params.get("view") ??
+        (requested === northKey ? "Akure North" : "City centre"),
+    );
+    if (requested === northKey && !city.views.has("Akure North"))
+      message("Akure North model unavailable. See blender/README.md.");
     show(city.points.has(key) ? key : cityKey);
   } else if (places.value) {
     show(places.value);
-    if (requested === cityKey)
-      message("Akure South model unavailable. See blender/README.md.");
+    if (requested === cityKey || requested === northKey)
+      message("Akure model unavailable. See blender/README.md.");
   } else newStreet();
 }
 start().catch((e) => {
