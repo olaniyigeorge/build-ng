@@ -1,8 +1,21 @@
 import { project, worldOrigin } from "../../packages/world-sdk/coordinates.ts";
 
-// Control points from the outer planes in the two BlenderGIS files, using
+// BlenderGIS planes and southern OSM extensions, using
 // the scene CRS offset and each object's world transform before conversion.
 const footprints = {
+  "akure-southwest": {
+    west: 5.1515,
+    south: 7.1785,
+    east: 5.207519532,
+    north: 7.199000725,
+  },
+  "akure-oda": { west: 5.222, south: 7.1615, east: 5.245, north: 7.166300385 },
+  "akure-northwest": {
+    west: 5.08666992,
+    north: 7.340674833,
+    east: 5.20751953,
+    south: 7.264394325,
+  },
   "akure-south": {
     west: 5.119628907,
     north: 7.275292338,
@@ -17,8 +30,17 @@ const footprints = {
   },
 };
 
+export type TileKey = keyof typeof footprints;
+export const tileNames: Record<TileKey, string> = {
+  "akure-south": "Akure South",
+  "akure-southwest": "Akure Southwest",
+  "akure-oda": "Oda Road South",
+  "akure-north": "Akure North",
+  "akure-northwest": "Akure Northwest",
+};
+
 export function validateTile(
-  key: keyof typeof footprints,
+  key: TileKey,
   meta: Record<string, unknown>,
   bounds: { min: { x: number; z: number }; max: { x: number; z: number } },
 ) {
@@ -44,7 +66,7 @@ export function validateTile(
   if (!Number.isFinite(error) || error > 0.1)
     throw Error(
       key +
-        " terrain differs from its BlenderGIS corners by " +
+        " terrain differs from its registered corners by " +
         error.toFixed(2) +
         " m.",
     );
