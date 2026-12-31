@@ -1,0 +1,3025 @@
+{
+  "source": {
+    "timestamp_osm_base": "2026-12-31T19:58:21Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "places": [
+    {
+      "name": "1201 Agency",
+      "kind": "private",
+      "lat": 7.2371631,
+      "lng": 5.2201364,
+      "osm": "node/7704074433"
+    },
+    {
+      "name": "1Ecy Land Hostel",
+      "kind": "townhall",
+      "lat": 7.2910786,
+      "lng": 5.1529974,
+      "osm": "node/11938997842"
+    },
+    {
+      "name": "3 in 1 A",
+      "kind": "school",
+      "lat": 7.3011131,
+      "lng": 5.1340334,
+      "osm": "node/11937594768"
+    },
+    {
+      "name": "3 in 1 B",
+      "kind": "school",
+      "lat": 7.3012898,
+      "lng": 5.1337208,
+      "osm": "node/11937564451"
+    },
+    {
+      "name": "3 in 1 C",
+      "kind": "school",
+      "lat": 7.3008779,
+      "lng": 5.1336921,
+      "osm": "node/11937600520"
+    },
+    {
+      "name": "36.6",
+      "kind": "pharmacy",
+      "lat": 7.2976114,
+      "lng": 5.1670068,
+      "osm": "way/581983942"
+    },
+    {
+      "name": "3C Hub",
+      "kind": "electronics",
+      "lat": 7.2529519,
+      "lng": 5.1974946,
+      "osm": "way/490508826"
+    },
+    {
+      "name": "5dot Lodge",
+      "kind": "townhall",
+      "lat": 7.2850395,
+      "lng": 5.1514118,
+      "osm": "node/11938925592"
+    },
+    {
+      "name": "A Division Police Station",
+      "kind": "police",
+      "lat": 7.2518101,
+      "lng": 5.2044932,
+      "osm": "way/482468534"
+    },
+    {
+      "name": "Aaye Primary Health Clinic",
+      "kind": "clinic",
+      "lat": 7.3401375,
+      "lng": 5.1798284,
+      "osm": "node/11258951837"
+    },
+    {
+      "name": "Abiola Block 1",
+      "kind": "townhall",
+      "lat": 7.304084,
+      "lng": 5.1422761,
+      "osm": "node/11934334556"
+    },
+    {
+      "name": "Abiola Block 2",
+      "kind": "townhall",
+      "lat": 7.3034631,
+      "lng": 5.1428053,
+      "osm": "node/11934356622"
+    },
+    {
+      "name": "Abiola Block 3",
+      "kind": "townhall",
+      "lat": 7.3028663,
+      "lng": 5.1432371,
+      "osm": "node/11934371570"
+    },
+    {
+      "name": "Abiola Mosque",
+      "kind": "place of worship",
+      "lat": 7.3043255,
+      "lng": 5.1422306,
+      "osm": "node/11937864634"
+    },
+    {
+      "name": "Able God Villa",
+      "kind": "townhall",
+      "lat": 7.2866713,
+      "lng": 5.1525186,
+      "osm": "node/11938904851"
+    },
+    {
+      "name": "Abundant Life Hostel",
+      "kind": "townhall",
+      "lat": 7.2879831,
+      "lng": 5.1495504,
+      "osm": "node/11938778136"
+    },
+    {
+      "name": "Access Bank",
+      "kind": "bank",
+      "lat": 7.253623,
+      "lng": 5.2173882,
+      "osm": "way/493198749"
+    },
+    {
+      "name": "Access Bank",
+      "kind": "bank",
+      "lat": 7.2548516,
+      "lng": 5.1893052,
+      "osm": "way/837276069"
+    },
+    {
+      "name": "Ade Torton Hostel",
+      "kind": "townhall",
+      "lat": 7.2876978,
+      "lng": 5.1515848,
+      "osm": "node/11938915359"
+    },
+    {
+      "name": "Adegbemile Cultural Centre",
+      "kind": "events venue",
+      "lat": 7.2523056,
+      "lng": 5.2053091,
+      "osm": "way/837679764"
+    },
+    {
+      "name": "Adejuyigbe Shopping Center",
+      "kind": "mall",
+      "lat": 7.292929,
+      "lng": 5.1513753,
+      "osm": "node/11569815835"
+    },
+    {
+      "name": "Adun",
+      "kind": "village",
+      "lat": 7.2847,
+      "lng": 5.0951,
+      "osm": "node/501345406"
+    },
+    {
+      "name": "Agbogbo Oil and Gas LTD",
+      "kind": "fuel",
+      "lat": 7.2815285,
+      "lng": 5.2115039,
+      "osm": "way/839178754"
+    },
+    {
+      "name": "Akindeko Football Pitch",
+      "kind": "pitch",
+      "lat": 7.2947011,
+      "lng": 5.1484198,
+      "osm": "way/783691628"
+    },
+    {
+      "name": "Akindeko Print Shop",
+      "kind": "internet cafe",
+      "lat": 7.2947749,
+      "lng": 5.1489187,
+      "osm": "way/584170121"
+    },
+    {
+      "name": "Akure",
+      "kind": "city",
+      "lat": 7.2525595,
+      "lng": 5.1932647,
+      "osm": "node/501540926"
+    },
+    {
+      "name": "Akure Airport",
+      "kind": "aerodrome",
+      "lat": 7.2470538,
+      "lng": 5.301083,
+      "osm": "way/1002500406"
+    },
+    {
+      "name": "Akure Central Mosque",
+      "kind": "place of worship",
+      "lat": 7.2536222,
+      "lng": 5.1958901,
+      "osm": "way/837276072"
+    },
+    {
+      "name": "Akure Market",
+      "kind": "marketplace",
+      "lat": 7.25289,
+      "lng": 5.19561,
+      "osm": "node/6271074305"
+    },
+    {
+      "name": "Akure Ondo State Water Corporation Headquarters",
+      "kind": "yes",
+      "lat": 7.2466112,
+      "lng": 5.217808,
+      "osm": "way/1089997860"
+    },
+    {
+      "name": "Akure Shopping Complex",
+      "kind": "yes",
+      "lat": 7.2504532,
+      "lng": 5.2102872,
+      "osm": "node/7818292998"
+    },
+    {
+      "name": "Akure Shopping Mall",
+      "kind": "mall",
+      "lat": 7.2364706,
+      "lng": 5.2143689,
+      "osm": "way/837683775"
+    },
+    {
+      "name": "Akure Sports Stadium",
+      "kind": "stadium",
+      "lat": 7.2585013,
+      "lng": 5.1896289,
+      "osm": "way/471941220"
+    },
+    {
+      "name": "Akure Tech Hub",
+      "kind": "coworking",
+      "lat": 7.300344,
+      "lng": 5.1404697,
+      "osm": "node/7447119211"
+    },
+    {
+      "name": "Albert Ilemobade Library",
+      "kind": "library",
+      "lat": 7.3040115,
+      "lng": 5.1344282,
+      "osm": "relation/17728147"
+    },
+    {
+      "name": "All For God Restaurant",
+      "kind": "fast food",
+      "lat": 7.301405,
+      "lng": 5.1399499,
+      "osm": "node/11937829897"
+    },
+    {
+      "name": "ALUTA MARKET",
+      "kind": "variety store",
+      "lat": 7.3026892,
+      "lng": 5.1414319,
+      "osm": "way/711995933"
+    },
+    {
+      "name": "Always Center",
+      "kind": "fuel",
+      "lat": 7.2855589,
+      "lng": 5.1496256,
+      "osm": "node/11938843750"
+    },
+    {
+      "name": "Amazing Grace Villa",
+      "kind": "townhall",
+      "lat": 7.2896261,
+      "lng": 5.1477941,
+      "osm": "node/11939903032"
+    },
+    {
+      "name": "Animal House",
+      "kind": "school",
+      "lat": 7.3015147,
+      "lng": 5.1337623,
+      "osm": "node/11937583539"
+    },
+    {
+      "name": "AOG Tech Hub",
+      "kind": "it",
+      "lat": 7.2882773,
+      "lng": 5.1504407,
+      "osm": "node/11938878847"
+    },
+    {
+      "name": "AP Filling Station",
+      "kind": "fuel",
+      "lat": 7.2809155,
+      "lng": 5.2232516,
+      "osm": "way/488430581"
+    },
+    {
+      "name": "Apostolic Faith Campus Fellowship",
+      "kind": "place of worship",
+      "lat": 7.2914016,
+      "lng": 5.1506861,
+      "osm": "node/11932543659"
+    },
+    {
+      "name": "Ase Lights",
+      "kind": "fuel",
+      "lat": 7.2819667,
+      "lng": 5.2146571,
+      "osm": "way/489718357"
+    },
+    {
+      "name": "Asude Mosque",
+      "kind": "place of worship",
+      "lat": 7.2906047,
+      "lng": 5.1427002,
+      "osm": "node/11934126189"
+    },
+    {
+      "name": "At-Taqwa Mosque",
+      "kind": "place of worship",
+      "lat": 7.2929827,
+      "lng": 5.137361,
+      "osm": "node/11935872590"
+    },
+    {
+      "name": "Ayede Ogbese Market",
+      "kind": "marketplace",
+      "lat": 7.25939,
+      "lng": 5.3737,
+      "osm": "node/6271074384"
+    },
+    {
+      "name": "Bagbe Akure Market",
+      "kind": "marketplace",
+      "lat": 7.2513524,
+      "lng": 5.1952601,
+      "osm": "node/6271074309"
+    },
+    {
+      "name": "Bamtech Communication",
+      "kind": "engineer",
+      "lat": 7.291163,
+      "lng": 5.1502627,
+      "osm": "node/11934283932"
+    },
+    {
+      "name": "Bank of Industry",
+      "kind": "bank",
+      "lat": 7.2510305,
+      "lng": 5.2135367,
+      "osm": "way/837683766"
+    },
+    {
+      "name": "Barbie Pheranmy Collecting",
+      "kind": "clothes",
+      "lat": 7.2918573,
+      "lng": 5.1503083,
+      "osm": "node/11934292460"
+    },
+    {
+      "name": "Basketball Court",
+      "kind": "pitch",
+      "lat": 7.3059682,
+      "lng": 5.1390005,
+      "osm": "way/680580791"
+    },
+    {
+      "name": "Beauty Edge Palace",
+      "kind": "hairdresser",
+      "lat": 7.2896742,
+      "lng": 5.1492537,
+      "osm": "node/11934870618"
+    },
+    {
+      "name": "Benin Garage",
+      "kind": "bus station",
+      "lat": 7.274837,
+      "lng": 5.244901,
+      "osm": "node/3651962628"
+    },
+    {
+      "name": "Benin Motorpark",
+      "kind": "park",
+      "lat": 7.2802186,
+      "lng": 5.2229677,
+      "osm": "way/822006412"
+    },
+    {
+      "name": "Best Concept Communication",
+      "kind": "mobile phone",
+      "lat": 7.2922288,
+      "lng": 5.151537,
+      "osm": "node/11934363398"
+    },
+    {
+      "name": "BHC, Ilere",
+      "kind": "hospital",
+      "lat": 7.3186157,
+      "lng": 5.1673816,
+      "osm": "node/11258946337"
+    },
+    {
+      "name": "Bigi Rite",
+      "kind": "beverages",
+      "lat": 7.2872784,
+      "lng": 5.151423,
+      "osm": "node/11938913262"
+    },
+    {
+      "name": "Block A",
+      "kind": "townhall",
+      "lat": 7.2944636,
+      "lng": 5.1486055,
+      "osm": "node/11934304927"
+    },
+    {
+      "name": "Block A",
+      "kind": "townhall",
+      "lat": 7.286546,
+      "lng": 5.1528104,
+      "osm": "node/11938964796"
+    },
+    {
+      "name": "Block B",
+      "kind": "townhall",
+      "lat": 7.2949155,
+      "lng": 5.1483872,
+      "osm": "node/11934331248"
+    },
+    {
+      "name": "Block B",
+      "kind": "townhall",
+      "lat": 7.286503,
+      "lng": 5.1528881,
+      "osm": "node/11938960722"
+    },
+    {
+      "name": "Block C",
+      "kind": "townhall",
+      "lat": 7.2953902,
+      "lng": 5.1483041,
+      "osm": "node/11934352502"
+    },
+    {
+      "name": "Block C",
+      "kind": "townhall",
+      "lat": 7.2865292,
+      "lng": 5.1530103,
+      "osm": "node/11938964797"
+    },
+    {
+      "name": "Block D",
+      "kind": "townhall",
+      "lat": 7.2952069,
+      "lng": 5.1480261,
+      "osm": "node/11934353740"
+    },
+    {
+      "name": "Block D",
+      "kind": "townhall",
+      "lat": 7.2864674,
+      "lng": 5.1530467,
+      "osm": "node/11938949693"
+    },
+    {
+      "name": "Block E",
+      "kind": "townhall",
+      "lat": 7.2944517,
+      "lng": 5.1482028,
+      "osm": "node/11934331734"
+    },
+    {
+      "name": "Block E Extension.",
+      "kind": "townhall",
+      "lat": 7.2946823,
+      "lng": 5.1480217,
+      "osm": "node/11934330457"
+    },
+    {
+      "name": "Bola Store",
+      "kind": "convenience",
+      "lat": 7.294391,
+      "lng": 5.1480357,
+      "osm": "node/11934328589"
+    },
+    {
+      "name": "Brooder House",
+      "kind": "government",
+      "lat": 7.3002268,
+      "lng": 5.1446281,
+      "osm": "node/11962862917"
+    },
+    {
+      "name": "BT Babyfaces Salon",
+      "kind": "beauty",
+      "lat": 7.288884,
+      "lng": 5.1523904,
+      "osm": "node/11938981474"
+    },
+    {
+      "name": "BTO Hall",
+      "kind": "events venue",
+      "lat": 7.2688543,
+      "lng": 5.1683566,
+      "osm": "way/837276048"
+    },
+    {
+      "name": "Bukay Rentals, Decorations And Cake",
+      "kind": "interior decoration",
+      "lat": 7.2894781,
+      "lng": 5.1490491,
+      "osm": "node/11934865649"
+    },
+    {
+      "name": "Burry Stateline Hotel",
+      "kind": "love hotel",
+      "lat": 7.2914338,
+      "lng": 5.1523312,
+      "osm": "node/11939003586"
+    },
+    {
+      "name": "Campus Christian Fellowship-Nigeria Fellowship of Evangelical Student (CCFNIFES)",
+      "kind": "place of worship",
+      "lat": 7.3091161,
+      "lng": 5.1402776,
+      "osm": "way/713890823"
+    },
+    {
+      "name": "Captain Cook",
+      "kind": "fast food",
+      "lat": 7.2524886,
+      "lng": 5.2135287,
+      "osm": "way/837683765"
+    },
+    {
+      "name": "CCC Greenland Global Parish",
+      "kind": "place of worship",
+      "lat": 7.290003,
+      "lng": 5.1503282,
+      "osm": "node/11932516534"
+    },
+    {
+      "name": "Ceci Plaza Supermarket",
+      "kind": "supermarket",
+      "lat": 7.2515881,
+      "lng": 5.2114382,
+      "osm": "way/838860388"
+    },
+    {
+      "name": "Celebrity Lodge",
+      "kind": "townhall",
+      "lat": 7.28783,
+      "lng": 5.1478063,
+      "osm": "node/11940012010"
+    },
+    {
+      "name": "Central Bank of Nigeria",
+      "kind": "bank",
+      "lat": 7.2480652,
+      "lng": 5.2167969,
+      "osm": "way/837681038"
+    },
+    {
+      "name": "Centre for Space Research and Applications (CESRA)",
+      "kind": "research",
+      "lat": 7.3009285,
+      "lng": 5.1349788,
+      "osm": "way/502937321"
+    },
+    {
+      "name": "Chapel Of Praise",
+      "kind": "place of worship",
+      "lat": 7.2880999,
+      "lng": 5.149218,
+      "osm": "node/11938862915"
+    },
+    {
+      "name": "Chapter",
+      "kind": "restaurant",
+      "lat": 7.2935297,
+      "lng": 5.1499679,
+      "osm": "node/11933439744"
+    },
+    {
+      "name": "Chef Kitchen",
+      "kind": "fast food",
+      "lat": 7.2930211,
+      "lng": 5.1503509,
+      "osm": "node/11934334843"
+    },
+    {
+      "name": "Chemistry Lab 2",
+      "kind": "school",
+      "lat": 7.3017144,
+      "lng": 5.1340414,
+      "osm": "node/11937589755"
+    },
+    {
+      "name": "Chemistry Laboratory 1",
+      "kind": "school",
+      "lat": 7.302208,
+      "lng": 5.1342167,
+      "osm": "node/11937557693"
+    },
+    {
+      "name": "Chemistry Research Laboratory",
+      "kind": "school",
+      "lat": 7.3022782,
+      "lng": 5.1338925,
+      "osm": "node/11937538908"
+    },
+    {
+      "name": "Chicken Republic",
+      "kind": "fast food",
+      "lat": 7.2507273,
+      "lng": 5.211737,
+      "osm": "way/482492352"
+    },
+    {
+      "name": "Chicken Republic",
+      "kind": "fast food",
+      "lat": 7.2552861,
+      "lng": 5.1837338,
+      "osm": "way/516725903"
+    },
+    {
+      "name": "Christ Apostolic Church",
+      "kind": "place of worship",
+      "lat": 7.2857558,
+      "lng": 5.1495158,
+      "osm": "node/11938845648"
+    },
+    {
+      "name": "Christ Apostolic Church",
+      "kind": "place of worship",
+      "lat": 7.2884821,
+      "lng": 5.1516318,
+      "osm": "node/11938878905"
+    },
+    {
+      "name": "Christ Apostolic Church Revival Centre",
+      "kind": "place of worship",
+      "lat": 7.2294068,
+      "lng": 5.1945774,
+      "osm": "node/6138196717"
+    },
+    {
+      "name": "Christ Bay Consultant Hospital",
+      "kind": "hospital",
+      "lat": 7.2905852,
+      "lng": 5.1525532,
+      "osm": "node/11938975201"
+    },
+    {
+      "name": "City of David Parish RCCG",
+      "kind": "place of worship",
+      "lat": 7.2877396,
+      "lng": 5.1549571,
+      "osm": "way/1224847787"
+    },
+    {
+      "name": "ConOil",
+      "kind": "fuel",
+      "lat": 7.2512171,
+      "lng": 5.1756777,
+      "osm": "way/837276056"
+    },
+    {
+      "name": "Convenience Store",
+      "kind": "convenience",
+      "lat": 7.3009393,
+      "lng": 5.1356487,
+      "osm": "node/11937591537"
+    },
+    {
+      "name": "Crystal Brand",
+      "kind": "arts centre",
+      "lat": 7.2861339,
+      "lng": 5.1530251,
+      "osm": "node/11938899555"
+    },
+    {
+      "name": "Cyberman",
+      "kind": "it",
+      "lat": 7.2861266,
+      "lng": 5.149023,
+      "osm": "node/11938821353"
+    },
+    {
+      "name": "D'Luxury Supermarket",
+      "kind": "supermarket",
+      "lat": 7.2878452,
+      "lng": 5.151946,
+      "osm": "node/11938908270"
+    },
+    {
+      "name": "Dammy",
+      "kind": "convenience",
+      "lat": 7.2862648,
+      "lng": 5.1529966,
+      "osm": "node/11938937525"
+    },
+    {
+      "name": "Daru Salam Mosque",
+      "kind": "place of worship",
+      "lat": 7.2919403,
+      "lng": 5.1474752,
+      "osm": "node/11934132277"
+    },
+    {
+      "name": "De Classic Chicken",
+      "kind": "fast food",
+      "lat": 7.292857,
+      "lng": 5.1503313,
+      "osm": "node/11934353668"
+    },
+    {
+      "name": "De Foreigner",
+      "kind": "restaurant",
+      "lat": 7.2857257,
+      "lng": 5.1526538,
+      "osm": "node/11938939744"
+    },
+    {
+      "name": "De Kings Unisex Salon",
+      "kind": "hairdresser",
+      "lat": 7.2929949,
+      "lng": 5.1504098,
+      "osm": "node/11934362662"
+    },
+    {
+      "name": "De Republik",
+      "kind": "townhall",
+      "lat": 7.2875385,
+      "lng": 5.1471753,
+      "osm": "node/11939919006"
+    },
+    {
+      "name": "Debosun Hall",
+      "kind": "townhall",
+      "lat": 7.2864265,
+      "lng": 5.1517182,
+      "osm": "node/11938978171"
+    },
+    {
+      "name": "Dec Super Food",
+      "kind": "restaurant",
+      "lat": 7.2881824,
+      "lng": 5.1504521,
+      "osm": "node/11938830955"
+    },
+    {
+      "name": "Deeper Life Campground, Akure South",
+      "kind": "camp site",
+      "lat": 7.314668,
+      "lng": 5.1432471,
+      "osm": "node/11178540479"
+    },
+    {
+      "name": "Deeper Life Campus Fellowship Secrétariat",
+      "kind": "place of worship",
+      "lat": 7.2895141,
+      "lng": 5.1453372,
+      "osm": "node/11935842754"
+    },
+    {
+      "name": "Dejon Laundry Services",
+      "kind": "laundry",
+      "lat": 7.2899935,
+      "lng": 5.1527366,
+      "osm": "node/11938991102"
+    },
+    {
+      "name": "Delight Business Ventures",
+      "kind": "convenience",
+      "lat": 7.2861593,
+      "lng": 5.1489591,
+      "osm": "node/11938849706"
+    },
+    {
+      "name": "Denis4war Technology",
+      "kind": "computer",
+      "lat": 7.2926608,
+      "lng": 5.1500329,
+      "osm": "node/11934198879"
+    },
+    {
+      "name": "Department Of Biology",
+      "kind": "school",
+      "lat": 7.302273,
+      "lng": 5.1339113,
+      "osm": "node/11937542775"
+    },
+    {
+      "name": "Department Of Chemistry(Laboratory)",
+      "kind": "school",
+      "lat": 7.2957605,
+      "lng": 5.1491962,
+      "osm": "node/11939613258"
+    },
+    {
+      "name": "Devog",
+      "kind": "company",
+      "lat": 7.2072524,
+      "lng": 5.201571,
+      "osm": "node/9187932198"
+    },
+    {
+      "name": "Divine Assurance Abode",
+      "kind": "townhall",
+      "lat": 7.2888751,
+      "lng": 5.1469489,
+      "osm": "node/11939969777"
+    },
+    {
+      "name": "Divine Grace",
+      "kind": "townhall",
+      "lat": 7.2916088,
+      "lng": 5.1459227,
+      "osm": "node/11935861085"
+    },
+    {
+      "name": "Divine Grace Empire",
+      "kind": "hairdresser",
+      "lat": 7.285407,
+      "lng": 5.1494403,
+      "osm": "node/11938878873"
+    },
+    {
+      "name": "DLCF FUTA",
+      "kind": "place of worship",
+      "lat": 7.2878052,
+      "lng": 5.1502124,
+      "osm": "node/11938898636"
+    },
+    {
+      "name": "Ebenezer Hotel",
+      "kind": "hotel",
+      "lat": 7.3052826,
+      "lng": 5.2289974,
+      "osm": "way/838393001"
+    },
+    {
+      "name": "Eftinzz Hub",
+      "kind": "private",
+      "lat": 7.2371631,
+      "lng": 5.2201107,
+      "osm": "node/7704076362"
+    },
+    {
+      "name": "Electrical Electronics Laboratory",
+      "kind": "school",
+      "lat": 7.3024037,
+      "lng": 5.1331937,
+      "osm": "node/11937564401"
+    },
+    {
+      "name": "Eleyowo Camp Market",
+      "kind": "marketplace",
+      "lat": 7.27351,
+      "lng": 5.3058,
+      "osm": "node/6271074381"
+    },
+    {
+      "name": "Eliza Medicine And Mini Supermarket",
+      "kind": "chemist",
+      "lat": 7.2876999,
+      "lng": 5.1500155,
+      "osm": "node/11938889458"
+    },
+    {
+      "name": "Elroi Ministries International",
+      "kind": "place of worship",
+      "lat": 7.2880918,
+      "lng": 5.1546102,
+      "osm": "way/1224982910"
+    },
+    {
+      "name": "Embassy Mosque",
+      "kind": "place of worship",
+      "lat": 7.2935318,
+      "lng": 5.1538432,
+      "osm": "node/11934142302"
+    },
+    {
+      "name": "Emvee Crown Footwear",
+      "kind": "shoes",
+      "lat": 7.2896134,
+      "lng": 5.1478938,
+      "osm": "node/11939952221"
+    },
+    {
+      "name": "Erekesan Market",
+      "kind": "marketplace",
+      "lat": 7.2533095,
+      "lng": 5.1953067,
+      "osm": "way/837276070"
+    },
+    {
+      "name": "ETF rest room",
+      "kind": "toilets",
+      "lat": 7.3022042,
+      "lng": 5.13609,
+      "osm": "way/708311022"
+    },
+    {
+      "name": "Everest Beauty",
+      "kind": "beauty",
+      "lat": 7.2928078,
+      "lng": 5.1500639,
+      "osm": "node/11934210463"
+    },
+    {
+      "name": "EWM Hospitality Restaurant and Catering Services",
+      "kind": "restaurant",
+      "lat": 7.2966761,
+      "lng": 5.1463906,
+      "osm": "node/11939659264"
+    },
+    {
+      "name": "Excellent Foods",
+      "kind": "fast food",
+      "lat": 7.2930129,
+      "lng": 5.1503013,
+      "osm": "node/11934316359"
+    },
+    {
+      "name": "FabriCare Laundry",
+      "kind": "laundry",
+      "lat": 7.2868685,
+      "lng": 5.1518467,
+      "osm": "node/11938935175"
+    },
+    {
+      "name": "Faith Lodge",
+      "kind": "townhall",
+      "lat": 7.2907031,
+      "lng": 5.1502041,
+      "osm": "node/11940242283"
+    },
+    {
+      "name": "Favorite Restaurant",
+      "kind": "restaurant",
+      "lat": 7.2933571,
+      "lng": 5.1538401,
+      "osm": "node/11934152644"
+    },
+    {
+      "name": "Federal College of Agriculture",
+      "kind": "school",
+      "lat": 7.269388,
+      "lng": 5.206451,
+      "osm": "node/3651962629"
+    },
+    {
+      "name": "Federal University of Technology Akure",
+      "kind": "university",
+      "lat": 7.3040911,
+      "lng": 5.1314576,
+      "osm": "way/711995935"
+    },
+    {
+      "name": "Federal University of Technology, Akure",
+      "kind": "school",
+      "lat": 7.293082,
+      "lng": 5.149673,
+      "osm": "node/11569815833"
+    },
+    {
+      "name": "Feed Mill",
+      "kind": "animal boarding",
+      "lat": 7.2987588,
+      "lng": 5.1449266,
+      "osm": "node/11962871291"
+    },
+    {
+      "name": "Femtun Computers & Gadget",
+      "kind": "computer",
+      "lat": 7.2929247,
+      "lng": 5.1500036,
+      "osm": "node/11934309643"
+    },
+    {
+      "name": "First Bank",
+      "kind": "bank",
+      "lat": 7.2515612,
+      "lng": 5.1997643,
+      "osm": "way/823271397"
+    },
+    {
+      "name": "First bank Nigeria",
+      "kind": "bank",
+      "lat": 7.2998746,
+      "lng": 5.138927,
+      "osm": "way/709052030"
+    },
+    {
+      "name": "First bank Nigeria ATM",
+      "kind": "atm",
+      "lat": 7.2996971,
+      "lng": 5.1390268,
+      "osm": "way/709601147"
+    },
+    {
+      "name": "First Bank of Nigeria",
+      "kind": "bank",
+      "lat": 7.2516706,
+      "lng": 5.2141766,
+      "osm": "way/482494296"
+    },
+    {
+      "name": "First Bank Of Nigeria",
+      "kind": "bank",
+      "lat": 7.2519822,
+      "lng": 5.197288,
+      "osm": "way/837679744"
+    },
+    {
+      "name": "First Bank Parking space",
+      "kind": "parking space",
+      "lat": 7.2998018,
+      "lng": 5.1391024,
+      "osm": "node/7416015078"
+    },
+    {
+      "name": "First Mercy Specialist Hospital",
+      "kind": "hospital",
+      "lat": 7.2536556,
+      "lng": 5.1827604,
+      "osm": "way/1296015365"
+    },
+    {
+      "name": "First Next Level Academy",
+      "kind": "school",
+      "lat": 7.2919167,
+      "lng": 5.1495886,
+      "osm": "node/11934291436"
+    },
+    {
+      "name": "Fiwasaye Girls' Grammar School",
+      "kind": "school",
+      "lat": 7.2585177,
+      "lng": 5.2187562,
+      "osm": "node/7818312156"
+    },
+    {
+      "name": "Fiwasaye Grammar School",
+      "kind": "school",
+      "lat": 7.2554247,
+      "lng": 5.1967521,
+      "osm": "node/3651962630"
+    },
+    {
+      "name": "FM Furniture",
+      "kind": "furniture",
+      "lat": 7.2874865,
+      "lng": 5.1517589,
+      "osm": "node/11938920836"
+    },
+    {
+      "name": "FO",
+      "kind": "fuel",
+      "lat": 7.2725834,
+      "lng": 5.2159287,
+      "osm": "way/492439933"
+    },
+    {
+      "name": "Folks Stores",
+      "kind": "beverages",
+      "lat": 7.2857796,
+      "lng": 5.1526922,
+      "osm": "node/11938953858"
+    },
+    {
+      "name": "Folpec Foods",
+      "kind": "convenience",
+      "lat": 7.2855622,
+      "lng": 5.1526423,
+      "osm": "node/11938932878"
+    },
+    {
+      "name": "Fruit Spot",
+      "kind": "fast food",
+      "lat": 7.3012509,
+      "lng": 5.1364137,
+      "osm": "node/11937602098"
+    },
+    {
+      "name": "Fruits Spot",
+      "kind": "kiosk",
+      "lat": 7.3012424,
+      "lng": 5.1359635,
+      "osm": "node/7413564492"
+    },
+    {
+      "name": "Funky filling station",
+      "kind": "fuel",
+      "lat": 7.2820261,
+      "lng": 5.2163976,
+      "osm": "way/839178760"
+    },
+    {
+      "name": "FUTA Brea(07)",
+      "kind": "Futa bread",
+      "lat": 7.3017412,
+      "lng": 5.1398139,
+      "osm": "way/793090593"
+    },
+    {
+      "name": "FUTA Bread",
+      "kind": "kiosk",
+      "lat": 7.3031659,
+      "lng": 5.1363583,
+      "osm": "node/7413682226"
+    },
+    {
+      "name": "FUTA BREAD",
+      "kind": "kiosk",
+      "lat": 7.299074,
+      "lng": 5.1357762,
+      "osm": "node/7416684158"
+    },
+    {
+      "name": "FUTA BREAD",
+      "kind": "kiosk",
+      "lat": 7.2985541,
+      "lng": 5.135547,
+      "osm": "node/7418855951"
+    },
+    {
+      "name": "Futa Bread (3)",
+      "kind": "kiosk",
+      "lat": 7.2963865,
+      "lng": 5.1483261,
+      "osm": "node/11934318085"
+    },
+    {
+      "name": "Futa Bread Kiosk No 4",
+      "kind": "kiosk",
+      "lat": 7.3020166,
+      "lng": 5.1359082,
+      "osm": "way/708311020"
+    },
+    {
+      "name": "FUTA BREAD(NO 2)",
+      "kind": "kiosk",
+      "lat": 7.2988412,
+      "lng": 5.1357781,
+      "osm": "node/7416193861"
+    },
+    {
+      "name": "FUTA Car Wash",
+      "kind": "car wash",
+      "lat": 7.3008675,
+      "lng": 5.1356449,
+      "osm": "way/708311031"
+    },
+    {
+      "name": "Futa Central Mosque",
+      "kind": "religion",
+      "lat": 7.3075961,
+      "lng": 5.1331827,
+      "osm": "node/11933739951"
+    },
+    {
+      "name": "FUTA DAYCARE CENTRE",
+      "kind": "childcare",
+      "lat": 7.2966721,
+      "lng": 5.1462078,
+      "osm": "node/11939624345"
+    },
+    {
+      "name": "FUTA Fire Station",
+      "kind": "fire station",
+      "lat": 7.3015764,
+      "lng": 5.1318661,
+      "osm": "node/11937537358"
+    },
+    {
+      "name": "FUTA Geotechnical Lab",
+      "kind": "school",
+      "lat": 7.3025335,
+      "lng": 5.1328157,
+      "osm": "node/11937574335"
+    },
+    {
+      "name": "FUTA GYM CENTER",
+      "kind": "fitness centre",
+      "lat": 7.30405,
+      "lng": 5.1394182,
+      "osm": "node/7400942455"
+    },
+    {
+      "name": "Futa Main Pitch",
+      "kind": "stadium",
+      "lat": 7.305452,
+      "lng": 5.1372001,
+      "osm": "way/711998137"
+    },
+    {
+      "name": "Futa Mini Pitch",
+      "kind": "sports centre",
+      "lat": 7.3047654,
+      "lng": 5.1380517,
+      "osm": "node/8142014390"
+    },
+    {
+      "name": "FUTA North Gate",
+      "kind": "locality",
+      "lat": 7.3070675,
+      "lng": 5.1397832,
+      "osm": "node/4416374453"
+    },
+    {
+      "name": "FUTA Printing Press",
+      "kind": "copyshop",
+      "lat": 7.2944025,
+      "lng": 5.1492497,
+      "osm": "node/11962874732"
+    },
+    {
+      "name": "FUTA RADIO(93.1 FM)",
+      "kind": "studio",
+      "lat": 7.3048747,
+      "lng": 5.134322,
+      "osm": "node/7438178798"
+    },
+    {
+      "name": "FUTA SECONDARY SCHOOL",
+      "kind": "school",
+      "lat": 7.2938791,
+      "lng": 5.1491805,
+      "osm": "way/584170119"
+    },
+    {
+      "name": "Futa Staff Primary School(PTA BUILDING)",
+      "kind": "school",
+      "lat": 7.2958538,
+      "lng": 5.1479794,
+      "osm": "node/11939606485"
+    },
+    {
+      "name": "FUTA TABLE TENNIS COURT",
+      "kind": "pitch",
+      "lat": 7.3039808,
+      "lng": 5.139547,
+      "osm": "node/7400942454"
+    },
+    {
+      "name": "FUTASCOOP Security Check Point",
+      "kind": "security",
+      "lat": 7.3013429,
+      "lng": 5.143788,
+      "osm": "node/11962851484"
+    },
+    {
+      "name": "FUTASCOOPS Female Hostel",
+      "kind": "hostel",
+      "lat": 7.301213,
+      "lng": 5.1436555,
+      "osm": "node/11962847130"
+    },
+    {
+      "name": "Gadget Fix",
+      "kind": "engineer",
+      "lat": 7.2896152,
+      "lng": 5.1525768,
+      "osm": "node/11938989783"
+    },
+    {
+      "name": "Gaga",
+      "kind": "village",
+      "lat": 7.319865,
+      "lng": 5.140331,
+      "osm": "node/501498317"
+    },
+    {
+      "name": "Gate SGV Villa",
+      "kind": "townhall",
+      "lat": 7.2901884,
+      "lng": 5.1486255,
+      "osm": "node/11939968827"
+    },
+    {
+      "name": "Genesis Hotel",
+      "kind": "hotel",
+      "lat": 7.2816718,
+      "lng": 5.2236515,
+      "osm": "way/488440358"
+    },
+    {
+      "name": "Genesis Hotel",
+      "kind": "hotel",
+      "lat": 7.2816963,
+      "lng": 5.2234108,
+      "osm": "way/488440361"
+    },
+    {
+      "name": "Giant IBK",
+      "kind": "fuel",
+      "lat": 7.2921174,
+      "lng": 5.1525735,
+      "osm": "node/11934642935"
+    },
+    {
+      "name": "Giant Villa",
+      "kind": "townhall",
+      "lat": 7.2902423,
+      "lng": 5.1487034,
+      "osm": "node/11939925518"
+    },
+    {
+      "name": "Glofes Filling Station",
+      "kind": "fuel",
+      "lat": 7.3078453,
+      "lng": 5.13858,
+      "osm": "node/11178521269"
+    },
+    {
+      "name": "Glory Of God",
+      "kind": "townhall",
+      "lat": 7.286635,
+      "lng": 5.1529913,
+      "osm": "node/11938949432"
+    },
+    {
+      "name": "Gloven Tongues Of Fire Ministry",
+      "kind": "place of worship",
+      "lat": 7.2911029,
+      "lng": 5.1495778,
+      "osm": "node/11934210410"
+    },
+    {
+      "name": "Goat Shop",
+      "kind": "yes",
+      "lat": 7.2734625,
+      "lng": 5.1664281,
+      "osm": "way/837276044"
+    },
+    {
+      "name": "God Save Patient Medicine & Provision",
+      "kind": "clinic",
+      "lat": 7.2886539,
+      "lng": 5.1482822,
+      "osm": "node/11940012011"
+    },
+    {
+      "name": "God's Favour 1",
+      "kind": "townhall",
+      "lat": 7.2893796,
+      "lng": 5.1526029,
+      "osm": "node/11938965422"
+    },
+    {
+      "name": "God's Lodge",
+      "kind": "townhall",
+      "lat": 7.2853966,
+      "lng": 5.1496475,
+      "osm": "node/11938812742"
+    },
+    {
+      "name": "God's Mercy Lodge",
+      "kind": "townhall",
+      "lat": 7.2899586,
+      "lng": 5.1493445,
+      "osm": "node/11933693268"
+    },
+    {
+      "name": "Goloen Haven",
+      "kind": "townhall",
+      "lat": 7.2890302,
+      "lng": 5.1492005,
+      "osm": "node/11938812721"
+    },
+    {
+      "name": "Graduate research Lab (Phase 2)",
+      "kind": "research institute",
+      "lat": 7.2990664,
+      "lng": 5.13436,
+      "osm": "way/708271363"
+    },
+    {
+      "name": "Gratitude Senate House",
+      "kind": "townhall",
+      "lat": 7.2884529,
+      "lng": 5.1493324,
+      "osm": "node/11938853972"
+    },
+    {
+      "name": "Greater Glory Parish",
+      "kind": "place of worship",
+      "lat": 7.2859057,
+      "lng": 5.1496721,
+      "osm": "node/11938829453"
+    },
+    {
+      "name": "GTBank",
+      "kind": "bank",
+      "lat": 7.3009937,
+      "lng": 5.1398607,
+      "osm": "way/709052022"
+    },
+    {
+      "name": "Hairmo NY & Styles",
+      "kind": "hairdresser",
+      "lat": 7.2918229,
+      "lng": 5.1503406,
+      "osm": "node/11934184042"
+    },
+    {
+      "name": "Handball Court",
+      "kind": "pitch",
+      "lat": 7.3060496,
+      "lng": 5.1387147,
+      "osm": "way/711995949"
+    },
+    {
+      "name": "Happy Link",
+      "kind": "townhall",
+      "lat": 7.2852921,
+      "lng": 5.1497553,
+      "osm": "node/11938873998"
+    },
+    {
+      "name": "Harmony Lodge",
+      "kind": "townhall",
+      "lat": 7.2899982,
+      "lng": 5.1490692,
+      "osm": "node/11933732313"
+    },
+    {
+      "name": "Helayo hostel",
+      "kind": "townhall",
+      "lat": 7.291601,
+      "lng": 5.1511514,
+      "osm": "node/11940059453"
+    },
+    {
+      "name": "Helena Hotel",
+      "kind": "hotel",
+      "lat": 7.2769811,
+      "lng": 5.2124903,
+      "osm": "node/7824608684"
+    },
+    {
+      "name": "Hephzibah hostel",
+      "kind": "townhall",
+      "lat": 7.2914649,
+      "lng": 5.1510515,
+      "osm": "node/11940048774"
+    },
+    {
+      "name": "Heritage Bank",
+      "kind": "bank",
+      "lat": 7.3002755,
+      "lng": 5.1389628,
+      "osm": "way/709616970"
+    },
+    {
+      "name": "Heritage Bank",
+      "kind": "bank",
+      "lat": 7.300302,
+      "lng": 5.1390159,
+      "osm": "way/714525974"
+    },
+    {
+      "name": "Heritage Bank",
+      "kind": "bank",
+      "lat": 7.2484245,
+      "lng": 5.2139136,
+      "osm": "way/837681039"
+    },
+    {
+      "name": "Heritage Hostel",
+      "kind": "townhall",
+      "lat": 7.2880095,
+      "lng": 5.151656,
+      "osm": "node/11938900662"
+    },
+    {
+      "name": "Holy Mary Statue",
+      "kind": "artwork",
+      "lat": 7.2551019,
+      "lng": 5.1892561,
+      "osm": "node/7818287637"
+    },
+    {
+      "name": "Home Service",
+      "kind": "hairdresser",
+      "lat": 7.2890267,
+      "lng": 5.149027,
+      "osm": "node/11938817803"
+    },
+    {
+      "name": "Horlah-horbah",
+      "kind": "vending machine",
+      "lat": 7.2888242,
+      "lng": 5.1484222,
+      "osm": "node/11940019764"
+    },
+    {
+      "name": "Hotel",
+      "kind": "hotel",
+      "lat": 7.2377483,
+      "lng": 5.2259099,
+      "osm": "node/11243094337"
+    },
+    {
+      "name": "Hotel Continental",
+      "kind": "hotel",
+      "lat": 7.2427478,
+      "lng": 5.2005082,
+      "osm": "node/11243769940"
+    },
+    {
+      "name": "Ibironke Lodge",
+      "kind": "townhall",
+      "lat": 7.2875041,
+      "lng": 5.1494779,
+      "osm": "node/11938838748"
+    },
+    {
+      "name": "Ibule",
+      "kind": "village",
+      "lat": 7.318041,
+      "lng": 5.111054,
+      "osm": "node/501515693"
+    },
+    {
+      "name": "Igoba Community High School",
+      "kind": "school",
+      "lat": 7.295223,
+      "lng": 5.2309513,
+      "osm": "way/838392995"
+    },
+    {
+      "name": "Ijapo Estate",
+      "kind": "neighbourhood",
+      "lat": 7.2651735,
+      "lng": 5.2016445,
+      "osm": "node/3651962631"
+    },
+    {
+      "name": "Ijapo police station",
+      "kind": "police",
+      "lat": 7.2718096,
+      "lng": 5.2159424,
+      "osm": "way/493020610"
+    },
+    {
+      "name": "Ilado Market",
+      "kind": "marketplace",
+      "lat": 7.20925,
+      "lng": 5.26655,
+      "osm": "node/6271074334"
+    },
+    {
+      "name": "ilesha garage",
+      "kind": "platform",
+      "lat": 7.2703805,
+      "lng": 5.1669106,
+      "osm": "node/11458509566"
+    },
+    {
+      "name": "Ipensa",
+      "kind": "village",
+      "lat": 7.321394,
+      "lng": 5.1467714,
+      "osm": "node/501515710"
+    },
+    {
+      "name": "Ipinsa",
+      "kind": "village",
+      "lat": 7.3214166,
+      "lng": 5.1467714,
+      "osm": "node/501468625"
+    },
+    {
+      "name": "Isikan Market",
+      "kind": "marketplace",
+      "lat": 7.2508457,
+      "lng": 5.1825206,
+      "osm": "node/7814299181"
+    },
+    {
+      "name": "Isikan Market",
+      "kind": "marketplace",
+      "lat": 7.2507419,
+      "lng": 5.1829095,
+      "osm": "node/7814299182"
+    },
+    {
+      "name": "Iso",
+      "kind": "village",
+      "lat": 7.2765,
+      "lng": 5.4218,
+      "osm": "node/501431632"
+    },
+    {
+      "name": "Ita Oloorun market",
+      "kind": "marketplace",
+      "lat": 7.1673419,
+      "lng": 5.1350793,
+      "osm": "node/6271074307"
+    },
+    {
+      "name": "Ita-Oniyan",
+      "kind": "village",
+      "lat": 7.271765,
+      "lng": 5.093494,
+      "osm": "node/501345179"
+    },
+    {
+      "name": "IYA BOLA RESTAURANT",
+      "kind": "restaurant",
+      "lat": 7.3068523,
+      "lng": 5.1387594,
+      "osm": "way/711995939"
+    },
+    {
+      "name": "Iyanu Parish FUTA-1",
+      "kind": "place of worship",
+      "lat": 7.2877999,
+      "lng": 5.147452,
+      "osm": "node/11939958175"
+    },
+    {
+      "name": "Iyeoma Plaza",
+      "kind": "supermarket",
+      "lat": 7.255179,
+      "lng": 5.2196803,
+      "osm": "node/11357438860"
+    },
+    {
+      "name": "JAOMECH Shopping Complex",
+      "kind": "department store",
+      "lat": 7.2924472,
+      "lng": 5.1499762,
+      "osm": "node/11934294560"
+    },
+    {
+      "name": "JIBOWU CAR PARK",
+      "kind": "parking",
+      "lat": 7.3038911,
+      "lng": 5.1413446,
+      "osm": "way/502937330"
+    },
+    {
+      "name": "Jilalu Market",
+      "kind": "marketplace",
+      "lat": 7.2494391,
+      "lng": 5.1601528,
+      "osm": "node/6271074301"
+    },
+    {
+      "name": "Jola Shoes",
+      "kind": "shoes",
+      "lat": 7.2891853,
+      "lng": 5.1490318,
+      "osm": "node/11938836771"
+    },
+    {
+      "name": "KIA Motors",
+      "kind": "car",
+      "lat": 7.2614124,
+      "lng": 5.1738953,
+      "osm": "node/7814298781"
+    },
+    {
+      "name": "Kikimore Lodge",
+      "kind": "townhall",
+      "lat": 7.2877174,
+      "lng": 5.1494613,
+      "osm": "node/11938868297"
+    },
+    {
+      "name": "Kochin Apartment A",
+      "kind": "townhall",
+      "lat": 7.289451,
+      "lng": 5.1524346,
+      "osm": "node/11938978178"
+    },
+    {
+      "name": "LAH Kitchen and Lounge",
+      "kind": "restaurant",
+      "lat": 7.2370911,
+      "lng": 5.2190403,
+      "osm": "node/7704075081"
+    },
+    {
+      "name": "Land & Sea Suite",
+      "kind": "townhall",
+      "lat": 7.2877413,
+      "lng": 5.1471549,
+      "osm": "node/11939991441"
+    },
+    {
+      "name": "LAO",
+      "kind": "fuel",
+      "lat": 7.2432228,
+      "lng": 5.2001233,
+      "osm": "node/11243769939"
+    },
+    {
+      "name": "Life Spring School",
+      "kind": "school",
+      "lat": 7.2885538,
+      "lng": 5.149951,
+      "osm": "node/11938881135"
+    },
+    {
+      "name": "Life Spring's Covenant Life Nursery & Primary School",
+      "kind": "school",
+      "lat": 7.28912,
+      "lng": 5.1482822,
+      "osm": "node/11940024190"
+    },
+    {
+      "name": "Little Tokyo Lodge",
+      "kind": "townhall",
+      "lat": 7.2906878,
+      "lng": 5.1492081,
+      "osm": "node/11933427066"
+    },
+    {
+      "name": "Little Tokyo Mosque",
+      "kind": "place of worship",
+      "lat": 7.2905717,
+      "lng": 5.1492558,
+      "osm": "node/11933521598"
+    },
+    {
+      "name": "Love and Peace Hotel",
+      "kind": "hotel",
+      "lat": 7.2995544,
+      "lng": 5.2292159,
+      "osm": "way/838392998"
+    },
+    {
+      "name": "Love Of God",
+      "kind": "townhall",
+      "lat": 7.2850542,
+      "lng": 5.1516324,
+      "osm": "node/11938897146"
+    },
+    {
+      "name": "LT 2 MOSQUE",
+      "kind": "place of worship",
+      "lat": 7.3024555,
+      "lng": 5.1345979,
+      "osm": "node/11937538769"
+    },
+    {
+      "name": "Mainland Hostel",
+      "kind": "townhall",
+      "lat": 7.2886127,
+      "lng": 5.1494154,
+      "osm": "node/11938830028"
+    },
+    {
+      "name": "Maitama",
+      "kind": "townhall",
+      "lat": 7.288865,
+      "lng": 5.1500476,
+      "osm": "node/11938877438"
+    },
+    {
+      "name": "MAN O WAR OFFICE",
+      "kind": "police",
+      "lat": 7.3043926,
+      "lng": 5.1395624,
+      "osm": "node/7401025179"
+    },
+    {
+      "name": "Mary queen of angels",
+      "kind": "place of worship",
+      "lat": 7.247653,
+      "lng": 5.2233967,
+      "osm": "node/10310867778"
+    },
+    {
+      "name": "MEGA",
+      "kind": "restaurant",
+      "lat": 7.3044145,
+      "lng": 5.1395068,
+      "osm": "node/7400942457"
+    },
+    {
+      "name": "MEGA EATERY",
+      "kind": "restaurant",
+      "lat": 7.3043267,
+      "lng": 5.1394826,
+      "osm": "node/7400942459"
+    },
+    {
+      "name": "Metallurgical And Materials Engineering Mineral Processing Laboratory",
+      "kind": "school",
+      "lat": 7.2961375,
+      "lng": 5.1490277,
+      "osm": "node/11939624319"
+    },
+    {
+      "name": "Microbiology Department",
+      "kind": "school",
+      "lat": 7.2961255,
+      "lng": 5.1484108,
+      "osm": "node/11939574106"
+    },
+    {
+      "name": "Midnight Laundry",
+      "kind": "fast food",
+      "lat": 7.2882067,
+      "lng": 5.1520944,
+      "osm": "node/11938904696"
+    },
+    {
+      "name": "Mighty Hand Of God",
+      "kind": "beauty",
+      "lat": 7.287195,
+      "lng": 5.1514326,
+      "osm": "node/11938924769"
+    },
+    {
+      "name": "Mighty Manifestation Of Word Of God Ministry",
+      "kind": "place of worship",
+      "lat": 7.2888553,
+      "lng": 5.1474522,
+      "osm": "node/11939966096"
+    },
+    {
+      "name": "Ministry of Information",
+      "kind": "government",
+      "lat": 7.2408121,
+      "lng": 5.2168845,
+      "osm": "node/11243844076"
+    },
+    {
+      "name": "Ministry of Justice",
+      "kind": "government",
+      "lat": 7.2493308,
+      "lng": 5.2038929,
+      "osm": "node/7818287731"
+    },
+    {
+      "name": "Ministry of Works Akure",
+      "kind": "yes",
+      "lat": 7.2587916,
+      "lng": 5.1795467,
+      "osm": "node/7814298813"
+    },
+    {
+      "name": "Mobil",
+      "kind": "fuel",
+      "lat": 7.2707458,
+      "lng": 5.1673959,
+      "osm": "way/837276045"
+    },
+    {
+      "name": "Mobil Filling Station",
+      "kind": "fuel",
+      "lat": 7.2576823,
+      "lng": 5.2207196,
+      "osm": "way/837683771"
+    },
+    {
+      "name": "Mobile Trends Limited",
+      "kind": "mobile phone",
+      "lat": 7.2928333,
+      "lng": 5.1503771,
+      "osm": "node/11934352504"
+    },
+    {
+      "name": "MOC Ventures",
+      "kind": "computer",
+      "lat": 7.3013374,
+      "lng": 5.1399977,
+      "osm": "node/11937829454"
+    },
+    {
+      "name": "MOFE TOP Sports And Allied Goods",
+      "kind": "clothes",
+      "lat": 7.2931415,
+      "lng": 5.1502464,
+      "osm": "node/11934353341"
+    },
+    {
+      "name": "Mountain Of Fire",
+      "kind": "place of worship",
+      "lat": 7.2917233,
+      "lng": 5.1501848,
+      "osm": "node/11932537665"
+    },
+    {
+      "name": "Mountian of Fire (MFMFUTA)",
+      "kind": "place of worship",
+      "lat": 7.3095586,
+      "lng": 5.1392523,
+      "osm": "way/713890788"
+    },
+    {
+      "name": "Mtn mini shop",
+      "kind": "kiosk",
+      "lat": 7.30191,
+      "lng": 5.1358285,
+      "osm": "way/708311021"
+    },
+    {
+      "name": "Multipurpose Hall",
+      "kind": "events venue",
+      "lat": 7.3071927,
+      "lng": 5.1350322,
+      "osm": "node/11937794223"
+    },
+    {
+      "name": "Mummy Jay Multipurpose Store",
+      "kind": "convenience",
+      "lat": 7.2912228,
+      "lng": 5.1502772,
+      "osm": "node/11934182104"
+    },
+    {
+      "name": "Mummy Sugar Groceries Store",
+      "kind": "convenience",
+      "lat": 7.2875893,
+      "lng": 5.1500413,
+      "osm": "node/11938887397"
+    },
+    {
+      "name": "Nation Executive Hair Cut",
+      "kind": "hairdresser",
+      "lat": 7.2918524,
+      "lng": 5.1499189,
+      "osm": "node/11934274004"
+    },
+    {
+      "name": "National Assembly Lodge",
+      "kind": "townhall",
+      "lat": 7.2908378,
+      "lng": 5.1454388,
+      "osm": "node/11935877966"
+    },
+    {
+      "name": "NEPA Ultra Modern Market",
+      "kind": "mall",
+      "lat": 7.2452863,
+      "lng": 5.2018453,
+      "osm": "node/11243769938"
+    },
+    {
+      "name": "New Castle Lodge",
+      "kind": "townhall",
+      "lat": 7.2886986,
+      "lng": 5.1476426,
+      "osm": "node/11939924287"
+    },
+    {
+      "name": "New Female Hostel",
+      "kind": "dormitory",
+      "lat": 7.2960252,
+      "lng": 5.134647,
+      "osm": "relation/17779311"
+    },
+    {
+      "name": "New FUTA Clinic",
+      "kind": "hospital",
+      "lat": 7.2975687,
+      "lng": 5.1451494,
+      "osm": "way/1169558004"
+    },
+    {
+      "name": "New male Hostel",
+      "kind": "dormitory",
+      "lat": 7.295084,
+      "lng": 5.134704,
+      "osm": "relation/17779310"
+    },
+    {
+      "name": "New Stadium",
+      "kind": "stadium",
+      "lat": 7.2771158,
+      "lng": 5.1926255,
+      "osm": "node/7788616249"
+    },
+    {
+      "name": "NIN Enrôlment Centre",
+      "kind": "social centre",
+      "lat": 7.3044017,
+      "lng": 5.1339845,
+      "osm": "node/11937585706"
+    },
+    {
+      "name": "NIPOS",
+      "kind": "fuel",
+      "lat": 7.2783707,
+      "lng": 5.2117258,
+      "osm": "way/838860427"
+    },
+    {
+      "name": "NNPC",
+      "kind": "fuel",
+      "lat": 7.281901,
+      "lng": 5.1904928,
+      "osm": "way/839178636"
+    },
+    {
+      "name": "NNPC Mega Station",
+      "kind": "fuel",
+      "lat": 7.285921,
+      "lng": 5.1745867,
+      "osm": "way/834361662"
+    },
+    {
+      "name": "No-Life Technology",
+      "kind": "it",
+      "lat": 7.2858213,
+      "lng": 5.1527206,
+      "osm": "node/11938954288"
+    },
+    {
+      "name": "Northgate Garage",
+      "kind": "bus station",
+      "lat": 7.3076563,
+      "lng": 5.1387443,
+      "osm": "way/711998140"
+    },
+    {
+      "name": "Oba Adebiyi Adesida Hall",
+      "kind": "townhall",
+      "lat": 7.3042292,
+      "lng": 5.1413554,
+      "osm": "node/11937829756"
+    },
+    {
+      "name": "Oba-Ile",
+      "kind": "village",
+      "lat": 7.2623,
+      "lng": 5.259,
+      "osm": "node/501485139"
+    },
+    {
+      "name": "Obaby Clinic",
+      "kind": "clinic",
+      "lat": 7.2863722,
+      "lng": 5.1527784,
+      "osm": "node/11938897152"
+    },
+    {
+      "name": "Obafemi Awolowo Auditorium(2500 Capacity)",
+      "kind": "events venue",
+      "lat": 7.3042058,
+      "lng": 5.1369257,
+      "osm": "way/680580056"
+    },
+    {
+      "name": "Obakekere Mosque",
+      "kind": "place of worship",
+      "lat": 7.2950495,
+      "lng": 5.1489151,
+      "osm": "way/793096002"
+    },
+    {
+      "name": "Ojaja Park",
+      "kind": "resort",
+      "lat": 7.2547509,
+      "lng": 5.2169777,
+      "osm": "node/11357445716"
+    },
+    {
+      "name": "Okeodo Village Market",
+      "kind": "marketplace",
+      "lat": 7.2606,
+      "lng": 5.3849,
+      "osm": "node/6271074333"
+    },
+    {
+      "name": "Olayemi Villa",
+      "kind": "townhall",
+      "lat": 7.2865875,
+      "lng": 5.1527325,
+      "osm": "node/11938959641"
+    },
+    {
+      "name": "Oloko motor park",
+      "kind": "park",
+      "lat": 7.28953,
+      "lng": 5.1618766,
+      "osm": "way/834361663"
+    },
+    {
+      "name": "Olokuta Prison",
+      "kind": "prison",
+      "lat": 7.2388243,
+      "lng": 5.1218253,
+      "osm": "node/11357433545"
+    },
+    {
+      "name": "Olori's Chef",
+      "kind": "fast food",
+      "lat": 7.2877993,
+      "lng": 5.1518634,
+      "osm": "node/11938909780"
+    },
+    {
+      "name": "Olufunmilayo group of school",
+      "kind": "school",
+      "lat": 7.2708152,
+      "lng": 5.1679489,
+      "osm": "way/837276046"
+    },
+    {
+      "name": "Olufunmilayo Shopping Complex",
+      "kind": "yes",
+      "lat": 7.2705547,
+      "lng": 5.2052346,
+      "osm": "way/834361656"
+    },
+    {
+      "name": "Olukayode Shopping Complex",
+      "kind": "mobile phone",
+      "lat": 7.2523554,
+      "lng": 5.1970257,
+      "osm": "way/823271395"
+    },
+    {
+      "name": "Oluwatunmise Luxury Empire",
+      "kind": "clothes",
+      "lat": 7.2858843,
+      "lng": 5.152746,
+      "osm": "node/11938948006"
+    },
+    {
+      "name": "Olympic SkinCare",
+      "kind": "beauty",
+      "lat": 7.2863232,
+      "lng": 5.1528932,
+      "osm": "node/11938965015"
+    },
+    {
+      "name": "Olyros Hospital",
+      "kind": "hospital",
+      "lat": 7.2925929,
+      "lng": 5.1502071,
+      "osm": "node/11934296154"
+    },
+    {
+      "name": "Omoba Estate",
+      "kind": "company",
+      "lat": 7.2611452,
+      "lng": 5.2465819,
+      "osm": "node/6524041685"
+    },
+    {
+      "name": "Omoba Estate",
+      "kind": "company",
+      "lat": 7.2619647,
+      "lng": 5.2465689,
+      "osm": "node/6524893791"
+    },
+    {
+      "name": "Omoba Estate",
+      "kind": "company",
+      "lat": 7.2622806,
+      "lng": 5.246608,
+      "osm": "node/6544529585"
+    },
+    {
+      "name": "Omolere Group of School",
+      "kind": "school",
+      "lat": 7.2613434,
+      "lng": 5.2205158,
+      "osm": "node/7818312161"
+    },
+    {
+      "name": "Ondo State Bus Terminal",
+      "kind": "bus station",
+      "lat": 7.2611849,
+      "lng": 5.1746638,
+      "osm": "way/837276050"
+    },
+    {
+      "name": "Ondo State Library",
+      "kind": "library",
+      "lat": 7.2569591,
+      "lng": 5.1833338,
+      "osm": "way/837679742"
+    },
+    {
+      "name": "Only Jesus Hostel",
+      "kind": "townhall",
+      "lat": 7.2903442,
+      "lng": 5.1484726,
+      "osm": "node/11939926514"
+    },
+    {
+      "name": "Opposite FUTA Campus",
+      "kind": "bus station",
+      "lat": 7.3075583,
+      "lng": 5.1388217,
+      "osm": "node/11178545482"
+    },
+    {
+      "name": "OSRC",
+      "kind": "telecommunication",
+      "lat": 7.3006901,
+      "lng": 5.1599563,
+      "osm": "way/579744474"
+    },
+    {
+      "name": "OYEMEKUN BUS STOP",
+      "kind": "platform",
+      "lat": 7.2589884,
+      "lng": 5.177814,
+      "osm": "way/837276054"
+    },
+    {
+      "name": "Oyemekun Grammar School",
+      "kind": "school",
+      "lat": 7.260984,
+      "lng": 5.1775833,
+      "osm": "node/7814298807"
+    },
+    {
+      "name": "OZ Gadget",
+      "kind": "electronics",
+      "lat": 7.2923837,
+      "lng": 5.1499103,
+      "osm": "node/11934278948"
+    },
+    {
+      "name": "Paradise Lodge",
+      "kind": "townhall",
+      "lat": 7.290168,
+      "lng": 5.1491398,
+      "osm": "node/11933546529"
+    },
+    {
+      "name": "Pastor E.A Adeboye",
+      "kind": "townhall",
+      "lat": 7.2950395,
+      "lng": 5.1347282,
+      "osm": "node/11934612358"
+    },
+    {
+      "name": "PHONE REPAIR STORE",
+      "kind": "mobile phone",
+      "lat": 7.3043985,
+      "lng": 5.1395336,
+      "osm": "node/7400942460"
+    },
+    {
+      "name": "Polaris Bank",
+      "kind": "bank",
+      "lat": 7.2555421,
+      "lng": 5.1849868,
+      "osm": "way/494925579"
+    },
+    {
+      "name": "Post Graduate Research Lab",
+      "kind": "school",
+      "lat": 7.3014585,
+      "lng": 5.1341314,
+      "osm": "node/11937595308"
+    },
+    {
+      "name": "Postgraduate Hostel",
+      "kind": "dormitory",
+      "lat": 7.2961523,
+      "lng": 5.131592,
+      "osm": "way/713113739"
+    },
+    {
+      "name": "Praise Lodge",
+      "kind": "townhall",
+      "lat": 7.2882453,
+      "lng": 5.1495529,
+      "osm": "node/11938830029"
+    },
+    {
+      "name": "Prof. Adebisi Balogun Postgraduates Hall",
+      "kind": "townhall",
+      "lat": 7.2977987,
+      "lng": 5.1462391,
+      "osm": "node/11962862838"
+    },
+    {
+      "name": "Prof. Jadesola Female Hostel",
+      "kind": "hostel",
+      "lat": 7.3019849,
+      "lng": 5.1439623,
+      "osm": "node/11962837291"
+    },
+    {
+      "name": "Prof. Peter Adeniyi Male Hostel",
+      "kind": "hostel",
+      "lat": 7.3020008,
+      "lng": 5.1431571,
+      "osm": "node/11962844650"
+    },
+    {
+      "name": "Public Restroom",
+      "kind": "toilets",
+      "lat": 7.3008409,
+      "lng": 5.1346844,
+      "osm": "way/708311032"
+    },
+    {
+      "name": "PX Pharmacy",
+      "kind": "pharmacy",
+      "lat": 7.2895143,
+      "lng": 5.1526755,
+      "osm": "node/11938989612"
+    },
+    {
+      "name": "RAPHJOFMA",
+      "kind": "payment terminal",
+      "lat": 7.293149,
+      "lng": 5.1501627,
+      "osm": "node/11934315956"
+    },
+    {
+      "name": "Redeemed Christian Fellowship FUTA (RCFFUTA)",
+      "kind": "place of worship",
+      "lat": 7.2929062,
+      "lng": 5.1544405,
+      "osm": "way/1273307860"
+    },
+    {
+      "name": "Redemption Lodge",
+      "kind": "townhall",
+      "lat": 7.2921624,
+      "lng": 5.1471186,
+      "osm": "node/11935151779"
+    },
+    {
+      "name": "Redemption Mansion Lodge",
+      "kind": "townhall",
+      "lat": 7.2918688,
+      "lng": 5.1464889,
+      "osm": "node/11935155787"
+    },
+    {
+      "name": "REHOBOTH COLLEGE GATE",
+      "kind": "college",
+      "lat": 7.2866993,
+      "lng": 5.1518721,
+      "osm": "node/11938928276"
+    },
+    {
+      "name": "Rehoboth College Of Health",
+      "kind": "college",
+      "lat": 7.2863062,
+      "lng": 5.1514981,
+      "osm": "node/11938932569"
+    },
+    {
+      "name": "Rehoboth Estate",
+      "kind": "townhall",
+      "lat": 7.2855794,
+      "lng": 5.1516984,
+      "osm": "node/11938935640"
+    },
+    {
+      "name": "Rehoboth Estate Phase 2",
+      "kind": "townhall",
+      "lat": 7.2855045,
+      "lng": 5.1516497,
+      "osm": "node/11938935639"
+    },
+    {
+      "name": "RELAXATION SPOT",
+      "kind": "picnic site",
+      "lat": 7.3024336,
+      "lng": 5.1352195,
+      "osm": "node/7413556578"
+    },
+    {
+      "name": "Religious Ground",
+      "kind": "place of worship",
+      "lat": 7.3064149,
+      "lng": 5.1333587,
+      "osm": "node/11937777916"
+    },
+    {
+      "name": "Rescue Mosque",
+      "kind": "place of worship",
+      "lat": 7.2940147,
+      "lng": 5.1506995,
+      "osm": "node/11934084521"
+    },
+    {
+      "name": "Rest room",
+      "kind": "toilets",
+      "lat": 7.3020917,
+      "lng": 5.1360306,
+      "osm": "way/708311023"
+    },
+    {
+      "name": "Restaurant",
+      "kind": "restaurant",
+      "lat": 7.292202,
+      "lng": 5.1496841,
+      "osm": "node/11932560313"
+    },
+    {
+      "name": "Rock of Ages Evangelical Glorious Ministry",
+      "kind": "place of worship",
+      "lat": 7.3076797,
+      "lng": 5.2248293,
+      "osm": "node/7824650389"
+    },
+    {
+      "name": "Ronbix Farm Fresh Product",
+      "kind": "farm",
+      "lat": 7.2896111,
+      "lng": 5.1525427,
+      "osm": "node/11938987789"
+    },
+    {
+      "name": "SAAT Library",
+      "kind": "library",
+      "lat": 7.3013006,
+      "lng": 5.1355217,
+      "osm": "node/11937804183"
+    },
+    {
+      "name": "Sacred Heart Lodge",
+      "kind": "townhall",
+      "lat": 7.2913587,
+      "lng": 5.1504366,
+      "osm": "node/11934216124"
+    },
+    {
+      "name": "Sammy Dee Gold Gadget",
+      "kind": "mobile phone",
+      "lat": 7.2922913,
+      "lng": 5.1515012,
+      "osm": "node/11934339830"
+    },
+    {
+      "name": "School Of Basic Medical Sciences(SBMS)",
+      "kind": "school",
+      "lat": 7.2956088,
+      "lng": 5.1489061,
+      "osm": "node/11939624971"
+    },
+    {
+      "name": "School of Computing",
+      "kind": "university",
+      "lat": 7.3047192,
+      "lng": 5.1321332,
+      "osm": "node/11937731494"
+    },
+    {
+      "name": "School Of Life Sciences",
+      "kind": "school",
+      "lat": 7.3019856,
+      "lng": 5.1339652,
+      "osm": "node/11937542774"
+    },
+    {
+      "name": "School Of Postgraduates ( Phase 1)",
+      "kind": "school",
+      "lat": 7.2989675,
+      "lng": 5.1349758,
+      "osm": "node/11947453352"
+    },
+    {
+      "name": "School Of Postgraduates (Phase 2)",
+      "kind": "school",
+      "lat": 7.2993362,
+      "lng": 5.1349286,
+      "osm": "node/11947404327"
+    },
+    {
+      "name": "Security Check Point",
+      "kind": "security",
+      "lat": 7.300914,
+      "lng": 5.1390551,
+      "osm": "node/11937586564"
+    },
+    {
+      "name": "Security Office",
+      "kind": "security",
+      "lat": 7.3011827,
+      "lng": 5.1397829,
+      "osm": "node/11937792238"
+    },
+    {
+      "name": "SEET Library",
+      "kind": "library",
+      "lat": 7.3027927,
+      "lng": 5.1359784,
+      "osm": "node/11937760917"
+    },
+    {
+      "name": "Senate Bus Stop",
+      "kind": "bus station",
+      "lat": 7.3018974,
+      "lng": 5.1401493,
+      "osm": "way/792829416"
+    },
+    {
+      "name": "Shalom",
+      "kind": "townhall",
+      "lat": 7.2910125,
+      "lng": 5.1467806,
+      "osm": "node/11935848798"
+    },
+    {
+      "name": "Shape Up Fitness",
+      "kind": "fitness centre",
+      "lat": 7.2895861,
+      "lng": 5.1524412,
+      "osm": "node/11938979907"
+    },
+    {
+      "name": "Shasha Market",
+      "kind": "marketplace",
+      "lat": 7.2320127,
+      "lng": 5.0937922,
+      "osm": "node/11357448063"
+    },
+    {
+      "name": "Shasha market",
+      "kind": "marketplace",
+      "lat": 7.2775389,
+      "lng": 5.2437967,
+      "osm": "node/7788530141"
+    },
+    {
+      "name": "Shine Villa",
+      "kind": "hostel",
+      "lat": 7.3194242,
+      "lng": 5.1204184,
+      "osm": "node/4998182521"
+    },
+    {
+      "name": "Shoki Lodge",
+      "kind": "townhall",
+      "lat": 7.290319,
+      "lng": 5.1493858,
+      "osm": "node/11933615248"
+    },
+    {
+      "name": "Shopping Complex",
+      "kind": "convenience",
+      "lat": 7.3014883,
+      "lng": 5.1401008,
+      "osm": "node/11937833814"
+    },
+    {
+      "name": "SHUTTLE BUS PARK",
+      "kind": "parking",
+      "lat": 7.2929944,
+      "lng": 5.1492154,
+      "osm": "way/716662963"
+    },
+    {
+      "name": "Simple Eateries",
+      "kind": "fast food",
+      "lat": 7.292982,
+      "lng": 5.1504709,
+      "osm": "node/11934353399"
+    },
+    {
+      "name": "Singapore Lodge",
+      "kind": "townhall",
+      "lat": 7.2904686,
+      "lng": 5.1505849,
+      "osm": "node/11932555904"
+    },
+    {
+      "name": "Snow Cut Barbing Salon",
+      "kind": "hairdresser",
+      "lat": 7.2877691,
+      "lng": 5.151714,
+      "osm": "node/11938979123"
+    },
+    {
+      "name": "SOD Books And Varieties Shop",
+      "kind": "books",
+      "lat": 7.2931397,
+      "lng": 5.1502727,
+      "osm": "node/11934340619"
+    },
+    {
+      "name": "Solomon's Palace Parish",
+      "kind": "place of worship",
+      "lat": 7.2926733,
+      "lng": 5.1512898,
+      "osm": "node/11934346616"
+    },
+    {
+      "name": "Sonikay musical instrument",
+      "kind": "music",
+      "lat": 7.2564373,
+      "lng": 5.1833106,
+      "osm": "way/516725985"
+    },
+    {
+      "name": "SOS Chemical Store",
+      "kind": "school",
+      "lat": 7.3016406,
+      "lng": 5.1338098,
+      "osm": "node/11937559020"
+    },
+    {
+      "name": "Spark Barbing Shop",
+      "kind": "beauty",
+      "lat": 7.2877322,
+      "lng": 5.1500197,
+      "osm": "node/11938847718"
+    },
+    {
+      "name": "Sport complex shop",
+      "kind": "convenience",
+      "lat": 7.3058266,
+      "lng": 5.1364321,
+      "osm": "node/7418484525"
+    },
+    {
+      "name": "St Albert Catholic Church",
+      "kind": "religion",
+      "lat": 7.3064311,
+      "lng": 5.1345336,
+      "osm": "node/11933718934"
+    },
+    {
+      "name": "St Thomas Event Hall",
+      "kind": "events venue",
+      "lat": 7.2506557,
+      "lng": 5.1770241,
+      "osm": "way/837276055"
+    },
+    {
+      "name": "St. Loius Grammar School",
+      "kind": "school",
+      "lat": 7.2524929,
+      "lng": 5.179355,
+      "osm": "node/7814298839"
+    },
+    {
+      "name": "St. Mathias Grammar School",
+      "kind": "school",
+      "lat": 7.2530328,
+      "lng": 5.2099871,
+      "osm": "node/7828116428"
+    },
+    {
+      "name": "Startimes Office",
+      "kind": "electronics",
+      "lat": 7.2524834,
+      "lng": 5.1849681,
+      "osm": "way/837276068"
+    },
+    {
+      "name": "Sterling Bank",
+      "kind": "bank",
+      "lat": 7.2603853,
+      "lng": 5.1741313,
+      "osm": "way/837276051"
+    },
+    {
+      "name": "Student's Project Building",
+      "kind": "government",
+      "lat": 7.3004027,
+      "lng": 5.1446039,
+      "osm": "node/11962830330"
+    },
+    {
+      "name": "Students Affairs",
+      "kind": "school",
+      "lat": 7.3009297,
+      "lng": 5.1382415,
+      "osm": "node/11939630654"
+    },
+    {
+      "name": "Stylocity",
+      "kind": "clothes",
+      "lat": 7.2912776,
+      "lng": 5.1502769,
+      "osm": "node/11934175458"
+    },
+    {
+      "name": "Sunlight Villa",
+      "kind": "townhall",
+      "lat": 7.2851331,
+      "lng": 5.1499787,
+      "osm": "node/11938864644"
+    },
+    {
+      "name": "SWEET SAVOUR",
+      "kind": "restaurant",
+      "lat": 7.3045049,
+      "lng": 5.1395845,
+      "osm": "node/7400942456"
+    },
+    {
+      "name": "T.I FRANCIS",
+      "kind": "events venue",
+      "lat": 7.3013109,
+      "lng": 5.1380852,
+      "osm": "node/11939717345"
+    },
+    {
+      "name": "Teaching And Research Farm(Department of Fisheries And Aquaculture Technology)",
+      "kind": "school",
+      "lat": 7.2940965,
+      "lng": 5.1457675,
+      "osm": "node/11939610268"
+    },
+    {
+      "name": "Techjar Computers",
+      "kind": "computer",
+      "lat": 7.2925569,
+      "lng": 5.1499894,
+      "osm": "node/11934199038"
+    },
+    {
+      "name": "Tennis Court",
+      "kind": "pitch",
+      "lat": 7.3064377,
+      "lng": 5.1364631,
+      "osm": "way/471958282"
+    },
+    {
+      "name": "The Apostolic Church",
+      "kind": "place of worship",
+      "lat": 7.2861395,
+      "lng": 5.1522888,
+      "osm": "node/11938922336"
+    },
+    {
+      "name": "The Chapel Of Faith",
+      "kind": "place of worship",
+      "lat": 7.306046,
+      "lng": 5.1336424,
+      "osm": "node/11937585643"
+    },
+    {
+      "name": "The Chapel Of Faith Second Building",
+      "kind": "place of worship",
+      "lat": 7.3063731,
+      "lng": 5.1336298,
+      "osm": "node/11937598753"
+    },
+    {
+      "name": "The Gospel of Jesus' Victory Int'l Ministry (Inc)",
+      "kind": "place of worship",
+      "lat": 7.2211061,
+      "lng": 5.1905818,
+      "osm": "node/6138196718"
+    },
+    {
+      "name": "The Grace Lodge",
+      "kind": "townhall",
+      "lat": 7.2888867,
+      "lng": 5.1521286,
+      "osm": "node/11938959735"
+    },
+    {
+      "name": "The International and event center (The Dome)",
+      "kind": "events venue",
+      "lat": 7.2369966,
+      "lng": 5.2189223,
+      "osm": "way/479760713"
+    },
+    {
+      "name": "The Redeem Christian Church Of God",
+      "kind": "place of worship",
+      "lat": 7.2908998,
+      "lng": 5.1494784,
+      "osm": "node/11934280196"
+    },
+    {
+      "name": "The Redeemed Christian Church Of God",
+      "kind": "place of worship",
+      "lat": 7.2892462,
+      "lng": 5.1526227,
+      "osm": "node/11938980310"
+    },
+    {
+      "name": "Tinas Eatery",
+      "kind": "restaurant",
+      "lat": 7.3024979,
+      "lng": 5.1402081,
+      "osm": "node/7416109910"
+    },
+    {
+      "name": "Toem Unisex Boutique",
+      "kind": "clothes",
+      "lat": 7.2871224,
+      "lng": 5.1515582,
+      "osm": "node/11938905032"
+    },
+    {
+      "name": "Tofab School",
+      "kind": "school",
+      "lat": 7.2476861,
+      "lng": 5.1755911,
+      "osm": "way/837276066"
+    },
+    {
+      "name": "Tofowomo Arena",
+      "kind": "fitness centre",
+      "lat": 7.252627,
+      "lng": 5.1657011,
+      "osm": "node/12537539072"
+    },
+    {
+      "name": "Tomorrow Villa",
+      "kind": "townhall",
+      "lat": 7.2890056,
+      "lng": 5.147791,
+      "osm": "node/11939961409"
+    },
+    {
+      "name": "Toppers Restaurant",
+      "kind": "restaurant",
+      "lat": 7.302658,
+      "lng": 5.1350287,
+      "osm": "node/11937545211"
+    },
+    {
+      "name": "Tosmart Beads Accessories",
+      "kind": "beauty",
+      "lat": 7.2896535,
+      "lng": 5.1525998,
+      "osm": "node/11938993623"
+    },
+    {
+      "name": "Total",
+      "kind": "fuel",
+      "lat": 7.2529743,
+      "lng": 5.1960631,
+      "osm": "node/7814299222"
+    },
+    {
+      "name": "Total",
+      "kind": "fuel",
+      "lat": 7.2813888,
+      "lng": 5.2219963,
+      "osm": "way/488429134"
+    },
+    {
+      "name": "Total",
+      "kind": "fuel",
+      "lat": 7.2694889,
+      "lng": 5.1666507,
+      "osm": "way/837276047"
+    },
+    {
+      "name": "Totym",
+      "kind": "fuel",
+      "lat": 7.2994261,
+      "lng": 5.1594422,
+      "osm": "way/741834971"
+    },
+    {
+      "name": "Triumphant Lodge",
+      "kind": "townhall",
+      "lat": 7.2902615,
+      "lng": 5.1499577,
+      "osm": "node/11935162094"
+    },
+    {
+      "name": "UBA",
+      "kind": "bank",
+      "lat": 7.3005395,
+      "lng": 5.1397098,
+      "osm": "way/709052034"
+    },
+    {
+      "name": "UBA ATM post",
+      "kind": "atm",
+      "lat": 7.3008429,
+      "lng": 5.139616,
+      "osm": "way/709616967"
+    },
+    {
+      "name": "UBA Bank",
+      "kind": "bank",
+      "lat": 7.2537858,
+      "lng": 5.2158554,
+      "osm": "way/493198724"
+    },
+    {
+      "name": "Unique Hair Cut",
+      "kind": "hairdresser",
+      "lat": 7.2899199,
+      "lng": 5.1526987,
+      "osm": "node/11938974021"
+    },
+    {
+      "name": "Unity Bank",
+      "kind": "bank",
+      "lat": 7.2520515,
+      "lng": 5.1976199,
+      "osm": "way/823271398"
+    },
+    {
+      "name": "University Bookshop",
+      "kind": "books",
+      "lat": 7.3049212,
+      "lng": 5.1343355,
+      "osm": "way/710693842"
+    },
+    {
+      "name": "UNIVERSITY SHUTTLE BUS STATION",
+      "kind": "bus station",
+      "lat": 7.3041178,
+      "lng": 5.134988,
+      "osm": "way/794643824"
+    },
+    {
+      "name": "University SPORT COMPLEX",
+      "kind": "sports centre",
+      "lat": 7.3055238,
+      "lng": 5.1378249,
+      "osm": "node/11937810400"
+    },
+    {
+      "name": "Uso Market",
+      "kind": "marketplace",
+      "lat": 7.2732621,
+      "lng": 5.4243537,
+      "osm": "node/6271074382"
+    },
+    {
+      "name": "Victor Island",
+      "kind": "townhall",
+      "lat": 7.2854455,
+      "lng": 5.1515702,
+      "osm": "node/11938894286"
+    },
+    {
+      "name": "Villa Park",
+      "kind": "townhall",
+      "lat": 7.2912307,
+      "lng": 5.1507672,
+      "osm": "node/11934333210"
+    },
+    {
+      "name": "Vinchy Wears",
+      "kind": "clothes",
+      "lat": 7.2924386,
+      "lng": 5.1499421,
+      "osm": "node/11934199037"
+    },
+    {
+      "name": "VIP Lodge",
+      "kind": "townhall",
+      "lat": 7.2910691,
+      "lng": 5.1508003,
+      "osm": "node/11934378142"
+    },
+    {
+      "name": "Vitafoam",
+      "kind": "convenience",
+      "lat": 7.293145,
+      "lng": 5.1501989,
+      "osm": "node/11934292531"
+    },
+    {
+      "name": "Wema Bank",
+      "kind": "bank",
+      "lat": 7.3006701,
+      "lng": 5.1391577,
+      "osm": "way/709052023"
+    },
+    {
+      "name": "Wema Bank",
+      "kind": "bank",
+      "lat": 7.2526761,
+      "lng": 5.1993982,
+      "osm": "way/823271396"
+    },
+    {
+      "name": "Wild Life Park",
+      "kind": "park",
+      "lat": 7.2957281,
+      "lng": 5.143009,
+      "osm": "way/1533931631"
+    },
+    {
+      "name": "Will Of God Medicine & Supermarket",
+      "kind": "pharmacy",
+      "lat": 7.291875,
+      "lng": 5.1502656,
+      "osm": "node/11934291536"
+    },
+    {
+      "name": "Zenith Bank ATM Machine",
+      "kind": "atm",
+      "lat": 7.2943933,
+      "lng": 5.1487665,
+      "osm": "way/793096004"
+    },
+    {
+      "name": "Zion Gate",
+      "kind": "restaurant",
+      "lat": 7.3043404,
+      "lng": 5.1393948,
+      "osm": "node/11939767143"
+    },
+    {
+      "name": "ZION Home",
+      "kind": "townhall",
+      "lat": 7.2880243,
+      "lng": 5.1500674,
+      "osm": "node/11938898637"
+    },
+    {
+      "name": "ZTF Kitchen",
+      "kind": "fast food",
+      "lat": 7.3014844,
+      "lng": 5.1398796,
+      "osm": "node/11937843402"
+    }
+  ]
+}
