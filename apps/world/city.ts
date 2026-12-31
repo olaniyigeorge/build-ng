@@ -1,4 +1,4 @@
-import { validateTile } from "./akure.ts";
+import { validateTile, tileNames, type TileKey } from "./akure.ts";
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { footprint } from "../../packages/world-sdk/terrain.ts";
@@ -7,8 +7,13 @@ import {
   geographicPoint,
   type Region,
 } from "../../packages/world-sdk/region.ts";
+import { project } from "../../packages/world-sdk/coordinates.ts";
+import directory from "../../world/south-west/ondo/akure/places.json" with { type: "json" };
+import southwestRoads from "../../world/south-west/ondo/akure/akure-southwest/streets.json" with { type: "json" };
+import odaRoads from "../../world/south-west/ondo/akure/akure-oda/streets.json" with { type: "json" };
 import roads from "../../world/south-west/ondo/akure/akure-south/streets.json" with { type: "json" };
 import northRoads from "../../world/south-west/ondo/akure/akure-north/streets.json" with { type: "json" };
+import northwestRoads from "../../world/south-west/ondo/akure/akure-northwest/streets.json" with { type: "json" };
 import { wayfinding } from "./wayfinding.ts";
 import type { viewer } from "../../packages/world-sdk/render.ts";
 
@@ -16,19 +21,31 @@ const models = import.meta.glob<string>(
   "/world/south-west/ondo/akure/akure-*/*.glb",
   { eager: true, import: "default", query: "?url" },
 );
-const url = models["/world/south-west/ondo/akure/akure-south/city.glb"];
-const northUrl = models["/world/south-west/ondo/akure/akure-north/city.glb"];
-export const northKey = "akure-north";
+const modelUrl = (key: TileKey) =>
+  models[`/world/south-west/ondo/akure/${key}/city.glb`];
+const extensions = [
+  // Focus on Igoba Road and the FUTA campus.
+  { key: "akure-north", streets: northRoads, focus: [5880, -7160, 780] },
+  {
+    key: "akure-northwest",
+    streets: northwestRoads,
+    focus: [-4851, -7320, 540],
+  },
+  // OSM road nodes on ways 391153347 and 1224746470.
+  {
+    key: "akure-southwest",
+    streets: southwestRoads,
+    focus: [-2493.9, 4708.4, 480],
+  },
+  { key: "akure-oda", streets: odaRoads, focus: [5799.4, 7908.5, 260] },
+] as const;
 export const cityKey = "akure-south";
 export const viewKey = (name: string) =>
   name === "City centre" ? cityKey : cityKey + ":" + name;
 
 // Replace the GLB surfaces inside editable scene footprints. Each pair
 // transforms a city-space point to a local, normalised rectangle.
-function regionFor(
-  model: T.Group,
-  key: typeof cityKey | typeof northKey,
-): Region {
+function regionFor(model: T.Group, key: TileKey): Region {
   const { latitude: lat, longitude: lng, elevation } = model.userData;
   const origin = { lat, lng };
   const terrain = model.getObjectByName("Terrain") as T.Mesh;
@@ -127,43 +144,47 @@ export async function connectCity(
   world: ReturnType<typeof viewer>,
   visit: (key: string) => void,
 ) {
+  const url = modelUrl(cityKey);
   if (!url) return;
   const loader = new GLTFLoader();
-  const [{ scene: south }, extension] = await Promise.all([
+  const [{ scene: south }, optional] = await Promise.all([
     loader.loadAsync(url),
-    northUrl
-      ? loader.loadAsync(northUrl).catch((e) => {
-          console.warn("Akure North unavailable", e);
-          return undefined;
-        })
-      : undefined,
+    Promise.all(
+      extensions.map(async (config) => {
+        const src = modelUrl(config.key);
+        if (!src) return;
+        try {
+          const { scene } = await loader.loadAsync(src);
+          return { ...config, region: regionFor(scene, config.key) };
+        } catch (error) {
+          console.warn(tileNames[config.key] + " unavailable", error);
+        }
+      }),
+    ),
   ]);
-  let north = extension?.scene;
-  const tiles = [regionFor(south, cityKey)];
+  const installed = optional.filter((tile) => tile !== undefined);
+  const tiles = [regionFor(south, cityKey), ...installed.map((t) => t.region)];
   const model = new T.Group();
   model.add(south);
   const lines: Record<string, number[][]> = { ...roads };
   const landmarks = { ...south.userData.landmarks };
   let buildings = south.userData.buildings;
-  if (north) {
-    try {
-      tiles.push(regionFor(north, northKey));
-    } catch (error) {
-      console.warn(error);
-      north = undefined;
-    }
-  }
-  if (north) {
-    model.add(north);
-    Object.assign(landmarks, north.userData.landmarks);
-    buildings += north.userData.buildings;
-    for (const [name, edges] of Object.entries(northRoads)) {
+  for (const tile of installed) {
+    const group = tile.region.model;
+    model.add(group);
+    Object.assign(landmarks, group.userData.landmarks);
+    buildings += group.userData.buildings;
+    const streets: Record<string, number[][]> = tile.streets;
+    for (const [name, edges] of Object.entries(streets)) {
+      // This isolated southern label conflicts with the mapped FUTA campus road.
+      if (tile.key === "akure-southwest" && name === "Futa South Gate Road")
+        continue;
       lines[name] = [...(lines[name] ?? []), ...edges];
     }
   }
   const bounds = new T.Box3().setFromObject(model);
   const centre = bounds.getCenter(new T.Vector3());
-  // Both tiles use South's local frame. South owns the overlapping rectangle.
+  // South owns shared terrain and takes priority for height queries.
   const region: Region = {
     ...tiles[0],
     model,
@@ -183,11 +204,11 @@ export async function connectCity(
       ([name, p]): [string, number[]] => [name, [...p, 170]],
     ),
   ]);
-  if (north) {
-    // Focus the populated northern strip, not the rural centre of the image.
-    const x = 5880,
-      z = -7160;
-    views.set("Akure North", [x, region.height(x, z), z, 780]);
+  for (const {
+    key,
+    focus: [x, z, distance],
+  } of installed) {
+    views.set(tileNames[key], [x, region.height(x, z), z, distance]);
   }
   const panel = document.querySelector("section")!;
   const select = document.querySelector<HTMLSelectElement>("#places")!;
@@ -212,12 +233,33 @@ export async function connectCity(
   );
   for (const [name, view] of guide.views) views.set(name, view);
 
+  const pois = new Map<string, string>();
+  const destinations = document.createElement("optgroup");
+  destinations.label = "Mapped places";
+  const counts = new Map<string, number>();
+  for (const { name } of directory.places)
+    counts.set(name, (counts.get(name) ?? 0) + 1);
+  for (const { name, kind, lat, lng, osm } of directory.places) {
+    const { x, z } = project({ lat, lng }, region.origin);
+    if (!region.contains(x, z) || (views.has(name) && !pois.has(name)))
+      continue;
+    const label =
+      counts.get(name)! > 1
+        ? name + " · " + kind + " · " + lat.toFixed(4) + ", " + lng.toFixed(4)
+        : name;
+    if (views.has(label)) continue;
+    views.set(label, [x, region.height(x, z), z, 140]);
+    pois.set(label, osm);
+    destinations.append(new Option(label, viewKey(label)));
+  }
+  select.append(destinations);
   const points = new Map(
     [...views].map(([name, [x, , z]]) => [
       viewKey(name),
       {
         name: name === "City centre" ? "Akure South · City centre" : name,
         point: geographicPoint(region.origin, x, z),
+        osm: pois.get(name),
         lines: lines[name]?.map(([ax, az, bx, bz]) => [
           geographicPoint(region.origin, ax, az),
           geographicPoint(region.origin, bx, bz),
@@ -234,17 +276,19 @@ export async function connectCity(
   world.controls.addEventListener("change", update);
   new ResizeObserver(update).observe(document.getElementById("scenePanel")!);
   window.addEventListener("resize", update);
+  function tileAt(x: number, z: number): TileKey {
+    if (tiles[0].contains(x, z)) return cityKey;
+    return installed.find((t) => t.region.contains(x, z))?.key ?? cityKey;
+  }
   return {
     region,
     points,
-    isNorth(name: string) {
+    tileAt,
+    tileFor(name: string): TileKey {
       const view = views.get(name);
-      return (
-        !!north &&
-        !!view &&
-        name !== "Full extent" &&
-        !tiles[0].contains(view[0], view[2])
-      );
+      return view && name !== "Full extent"
+        ? tileAt(view[0], view[2])
+        : cityKey;
     },
     views,
     buildings,
