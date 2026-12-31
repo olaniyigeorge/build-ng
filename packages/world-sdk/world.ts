@@ -1,3 +1,4 @@
+import { layoutScale, project } from "./coordinates.ts";
 import type { Bounds, Area } from "./area.ts";
 import { frame } from "./area.ts";
 import type { Street, Point } from "./places.ts";
@@ -33,15 +34,9 @@ export function origin({ layout }: Street) {
     lng: (layout.start.lng + layout.end.lng) / 2,
   };
 }
-const scale = (lat: number) => 111320 * Math.cos((lat * Math.PI) / 180);
-// Use the same longitude scale for every tile in a neighbourhood.
 export function placement(base: Point, item: Street) {
   const p = origin(item);
-  return {
-    x: (((p.lng - base.lng + 540) % 360) - 180) * scale(base.lat),
-    z: (base.lat - p.lat) * 110600,
-    stretch: scale(base.lat) / scale(p.lat),
-  };
+  return { ...project(p, base), ...layoutScale(base, p) };
 }
 export function neighbours(
   active: Street,
