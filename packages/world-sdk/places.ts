@@ -1,3 +1,4 @@
+import { layoutEast, layoutNorth, distanceMetres } from "./coordinates.ts";
 import { validateTerrain, type Terrain } from "./terrain.ts";
 import { checkArea, type Area } from "./area.ts";
 import Ajv from "ajv/dist/2020.js";
@@ -39,11 +40,8 @@ export type Place = {
 export type Street = { place: Place; layout: Layout };
 
 export function dimensions({ start, end }: Road) {
-  const north = (end.lat - start.lat) * 110600;
-  const east =
-    (end.lng - start.lng) *
-    111320 *
-    Math.cos(((end.lat + start.lat) * Math.PI) / 360);
+  const north = (end.lat - start.lat) * layoutNorth;
+  const east = (end.lng - start.lng) * layoutEast((end.lat + start.lat) / 2);
   return { length: Math.hypot(north, east), bearing: Math.atan2(east, north) };
 }
 
@@ -118,6 +116,15 @@ export function check({ place, layout }: Street) {
     )
       throw Error("Check the coordinates and place bounds.");
   }
+  const midpoint = {
+    lat: (layout.start.lat + layout.end.lat) / 2,
+    lng: (layout.start.lng + layout.end.lng) / 2,
+  };
+  const error = distanceMetres(place.anchor, midpoint);
+  if (error > 0.1)
+    throw Error(
+      "Street anchor is " + error.toFixed(2) + " m from the endpoint midpoint.",
+    );
   const { length } = dimensions(layout);
   if (length < 30 || length > 1500)
     throw Error("Choose endpoints 30 to 1,500 metres apart.");
