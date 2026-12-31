@@ -1,3 +1,4 @@
+import { layoutEast, layoutNorth } from "./coordinates.ts";
 import { decode } from "fast-png";
 import { footprint, validateTerrain, type Terrain } from "./terrain.ts";
 import type { Layout } from "./places.ts";
@@ -56,9 +57,9 @@ export async function elevationGrid(
     const x = ((index % columns) / (columns - 1) - 0.5) * width,
       z = (Math.floor(index / columns) / (rows - 1) - 0.5) * depth;
     const lon =
-      lng + (x * Math.cos(bearing) - z * Math.sin(bearing)) / (111320 * cos);
+      lng + (x * Math.cos(bearing) - z * Math.sin(bearing)) / layoutEast(lat);
     const latitude =
-      lat - (x * Math.sin(bearing) + z * Math.cos(bearing)) / 110600;
+      lat - (x * Math.sin(bearing) + z * Math.cos(bearing)) / layoutNorth;
     const u = ((lon + 180) / 360) * size - 0.5,
       v =
         ((1 - Math.asinh(Math.tan((latitude * Math.PI) / 180)) / Math.PI) *
