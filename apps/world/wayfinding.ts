@@ -19,52 +19,6 @@ export function wayfinding(
   const crossings = junctions(streets);
   const names = Object.keys(streets).sort();
   const select = panel.querySelector("select")!;
-  const search = document.createElement("div");
-  search.className = "streetSearch";
-  search.innerHTML = `<input type="search" placeholder="Find a place or street" aria-label="Find a street or landmark" autocomplete="off">
-    <div class="streetResults" hidden></div>`;
-  select.before(search);
-  const input = search.querySelector("input")!;
-  const results = search.querySelector("div")!;
-  const normalize = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
-  function filter() {
-    const q = normalize(input.value);
-    results.hidden = !q;
-    results.replaceChildren();
-    if (!q) return;
-    const matches = Array.from(select.options)
-      .filter((n) => normalize(n.text).includes(q))
-      .sort(
-        (a, b) => normalize(a.text).indexOf(q) - normalize(b.text).indexOf(q),
-      );
-    if (!matches.length) results.textContent = "No mapped matches";
-    for (const option of matches) {
-      const button = document.createElement("button");
-      button.textContent = option.text;
-      button.onmousedown = (e) => e.preventDefault();
-      button.onclick = () => {
-        results.hidden = true;
-        input.value = "";
-        input.blur();
-        visit(option.value);
-      };
-      results.append(button);
-    }
-  }
-  input.oninput = filter;
-  input.onfocus = filter;
-  input.onkeydown = (e) => {
-    if (e.key === "Enter" && !results.hidden)
-      results.querySelector("button")?.click();
-    if (e.key === "ArrowDown") {
-      e.preventDefault();
-      results.querySelector("button")?.focus();
-    }
-    if (e.key === "Escape") results.hidden = true;
-  };
-  search.addEventListener("focusout", (e) => {
-    if (!search.contains(e.relatedTarget as Node)) results.hidden = true;
-  });
   const info = document.createElement("div");
   info.className = "streetInfo";
   info.innerHTML = `<small>Nearest named road</small><div></div>`;
@@ -173,6 +127,7 @@ export function wayfinding(
       compass.getBoundingClientRect(),
       footer.getBoundingClientRect(),
     ];
+    const crosshair = centre.getBoundingClientRect();
     const used = new Set<string>();
     const next = new Set<HTMLDivElement>();
     const limit = innerWidth < 640 ? 5 : 12;
@@ -195,6 +150,11 @@ export function wayfinding(
         rect.left < 6 ||
         rect.right > innerWidth - 6 ||
         sy > innerHeight - 12 ||
+        // A signpost may point at the focus, but keep the label readable.
+        (rect.left < crosshair.right + 4 &&
+          rect.right > crosshair.left - 4 &&
+          rect.top < crosshair.bottom + 4 &&
+          rect.bottom - 22 > crosshair.top - 4) ||
         reserved.some(
           (r) =>
             r.left < rect.right + 10 &&
