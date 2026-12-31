@@ -1,5 +1,12 @@
+import { takeMeTo } from "./search.ts";
+import { references } from "./references.ts";
+import {
+  geographicPoint,
+  project,
+} from "../../packages/world-sdk/coordinates.ts";
 import { coordinatePanel } from "./coordinates.ts";
-import { connectCity, cityKey, northKey, viewKey } from "./city.ts";
+import { tileNames, type TileKey } from "./akure.ts";
+import { connectCity, cityKey, viewKey } from "./city.ts";
 import { autoTerrain } from "./auto-terrain.ts";
 import {
   attachTerrain,
@@ -114,41 +121,96 @@ async function start() {
   }
   let cityView = "";
   let proposed = false;
-  const world = viewer(document.querySelector("canvas")!, (along, offset) => {
-    if (cityView) return;
-    const { layout } = active;
-    if (layout.type === "area") {
-      if (!proposed || !select("addition").value) return;
-      try {
-        const obj = addition(layout, select("addition").value, offset, -along);
-        (layout.proposal ??= []).push(obj);
-        save();
-      } catch (e) {
-        message(String(e));
+  const back = el("inspectBack"),
+    eyeLevel = el("eyeLevel");
+  let previousMode = "orbit";
+  const world = viewer(
+    document.querySelector("canvas")!,
+    (along, offset) => {
+      if (cityView) return;
+      const { layout } = active;
+      if (layout.type === "area") {
+        if (!proposed || !select("addition").value) return;
+        try {
+          const obj = addition(
+            layout,
+            select("addition").value,
+            offset,
+            -along,
+          );
+          (layout.proposal ??= []).push(obj);
+          save();
+        } catch (e) {
+          message(String(e));
+        }
+        return;
       }
-      return;
-    }
-    if (panel.hidden || !kind.value) return;
+      if (panel.hidden || !kind.value) return;
+      if (
+        along < 0 ||
+        along > dimensions(layout).length ||
+        Math.abs(offset) > 60
+      ) {
+        message("Tap between the endpoints, within 60 m of the centre line.");
+        return;
+      }
+      layout.features.push({
+        kind: kind.value as Feature["kind"],
+        along: Math.floor(along * 10) / 10,
+        offset: Math.round(offset * 10) / 10,
+      });
+      save();
+    },
+    {
+      placing: () =>
+        !!active &&
+        !cityView &&
+        (active.layout.type === "area"
+          ? proposed && !!select("addition").value
+          : !panel.hidden && !!kind.value),
+      changed: (inspecting) => {
+        if (inspecting && back.hidden) {
+          previousMode =
+            document.querySelector<HTMLElement>(
+              '[data-mode][aria-pressed="true"]',
+            )?.dataset.mode ?? "orbit";
+        }
+        back.hidden = !inspecting;
+        eyeLevel.hidden = !inspecting;
+        el("inputHint").hidden = inspecting;
+        highlight(inspecting ? "inspect" : previousMode);
+      },
+      message,
+    },
+  );
+  back.onclick = world.back;
+  window.addEventListener("keydown", (event) => {
     if (
-      along < 0 ||
-      along > dimensions(layout).length ||
-      Math.abs(offset) > 60
-    ) {
-      message("Tap between the endpoints, within 60 m of the centre line.");
-      return;
-    }
-    layout.features.push({
-      kind: kind.value as Feature["kind"],
-      along: Math.floor(along * 10) / 10,
-      offset: Math.round(offset * 10) / 10,
-    });
-    save();
+      event.key === "Escape" &&
+      !back.hidden &&
+      !document.querySelector("dialog[open]") &&
+      !(event.target instanceof HTMLInputElement)
+    )
+      world.back();
   });
   output.textContent = "Loading world…";
   document.querySelector(".worldActions")!.setAttribute("inert", "");
   const city = await connectCity(world, (key) => show(key)).catch((error) => {
     console.warn(error);
     return undefined;
+  });
+  world.controls.addEventListener("change", () => {
+    if (back.hidden) return;
+    const height = world.inspectionHeight();
+    const { x, z } = world.camera.position;
+    const area =
+      world.region && city && world.region.contains(x, z)
+        ? tileNames[city.tileAt(x, z)] + " · "
+        : "";
+    eyeLevel.textContent =
+      height === undefined
+        ? "Outside terrain"
+        : area + height.toFixed(1) + " m above ground";
   });
   const coordinates = coordinatePanel(
     el("coordinates") as HTMLDetailsElement,
@@ -301,11 +363,8 @@ async function start() {
           ? key.slice(cityKey.length + 1)
           : "";
     const link = new URL(location.href);
-    const isNorth = city?.isNorth(cityView);
-    link.searchParams.set(
-      "place",
-      cityView ? (isNorth ? northKey : cityKey) : key,
-    );
+    const tile = city?.tileFor(cityView) ?? cityKey;
+    link.searchParams.set("place", cityView ? tile : key);
     if (cityView) link.searchParams.set("view", cityView);
     else link.searchParams.delete("view");
     history.replaceState(null, "", link);
@@ -316,16 +375,17 @@ async function start() {
     if (cityView && city) {
       panel.hidden = true;
       document.body.classList.remove("placing");
-      el("status").textContent = isNorth
-        ? "Akure North · Ondo"
-        : cityView === "Full extent"
-          ? "Akure · Ondo"
-          : "Akure South · Ondo";
+      el("status").textContent =
+        (cityView === "Full extent" ? "Akure" : tileNames[tile]) + " · Ondo";
       el("location").textContent =
         city.buildings.toLocaleString("en") +
         " buildings across Akure · SRTM terrain";
       el("nearby").textContent =
-        "BlenderGIS · Dimensions and road names are approximate.";
+        tile === "akure-southwest" || tile === "akure-oda"
+          ? "Provisional · OpenStreetMap and SRTM. Awaiting local photos."
+          : city.points.get(key)?.osm
+            ? "OpenStreetMap pin · Position and surroundings are approximate."
+            : "BlenderGIS · Dimensions and road names are approximate.";
       el("credit").hidden = false;
       el("traffic").hidden = true;
       document.querySelector<HTMLButtonElement>(
@@ -408,6 +468,43 @@ async function start() {
     (form.elements.namedItem("zone") as HTMLSelectElement).add(
       new Option(z, z),
     );
+  takeMeTo(places, (key) => {
+    const point =
+      city?.points.get(key)?.point ?? streets.get(key)?.place.anchor;
+    if (!point) return;
+    const before = world.region;
+    const from = {
+      position: world.camera.position.clone(),
+      target: world.controls.target.clone(),
+    };
+    show(key);
+    const { x, z } = project(point, world.region?.origin ?? origin(active));
+    if (
+      !world.inspect(
+        x,
+        z,
+        6,
+        before && before === world.region ? from : undefined,
+      )
+    )
+      message("No open ground nearby. Showing the destination from above.");
+  });
+  references(el("references"), () => {
+    const base = world.region?.origin ?? origin(active);
+    const { x, z } = world.controls.target;
+    const { position } = world.camera;
+    const selected = city?.points.get(places.value);
+    return {
+      scene: places.value,
+      name: places.selectedOptions[0].text,
+      osm: selected?.osm,
+      anchor: selected?.point ?? active.place.anchor,
+      centre: geographicPoint(base, x, z),
+      camera: geographicPoint(base, position.x, position.z),
+      bearing:
+        (360 - (world.controls.getAzimuthalAngle() * 180) / Math.PI) % 360,
+    };
+  });
   places.onchange = () => show(places.value);
   kind.onchange = tools;
   el("undo").onclick = () => {
@@ -492,6 +589,29 @@ async function start() {
     newStreet,
     city?.points,
     () => places.value,
+    (point) => {
+      if (city) {
+        const { x, z } = project(point, city.region.origin);
+        if (city.region.contains(x, z)) {
+          if (!world.region) show(cityKey);
+          return world.inspect(x, z);
+        }
+      }
+      for (const [key, item] of streets) {
+        const { north, south, east, west } = item.place.bounds;
+        if (
+          point.lat >= south &&
+          point.lat <= north &&
+          point.lng >= west &&
+          point.lng <= east
+        ) {
+          show(key);
+          const { x, z } = project(point, world.region?.origin ?? origin(item));
+          return world.inspect(x, z);
+        }
+      }
+      return false;
+    },
   );
   el("cancel").onclick = () => dialog.close();
   let pending: AbortController | undefined;
@@ -667,18 +787,23 @@ async function start() {
   if (!timer) output.textContent = "";
   const params = new URLSearchParams(location.search);
   const requested = params.get("place");
+  const requestedTile =
+    requested && Object.hasOwn(tileNames, requested)
+      ? (requested as TileKey)
+      : undefined;
   if (requested && streets.has(requested)) show(requested);
   else if (city) {
-    const key = viewKey(
-      params.get("view") ??
-        (requested === northKey ? "Akure North" : "City centre"),
-    );
-    if (requested === northKey && !city.views.has("Akure North"))
-      message("Akure North model unavailable. See blender/README.md.");
+    const defaultView =
+      requestedTile && requestedTile !== cityKey
+        ? tileNames[requestedTile]
+        : "City centre";
+    const key = viewKey(params.get("view") ?? defaultView);
+    if (!city.views.has(defaultView))
+      message(defaultView + " model unavailable. See blender/README.md.");
     show(city.points.has(key) ? key : cityKey);
   } else if (places.value) {
     show(places.value);
-    if (requested === cityKey || requested === northKey)
+    if (requestedTile)
       message("Akure model unavailable. See blender/README.md.");
   } else newStreet();
 }
