@@ -1,4 +1,6 @@
-# Akure South
+# Akure city models
+
+## Akure South
 
 Open the homepage or visit `/?place=akure-south&view=5th+Street`. The city
 and nearby editable places share one geographic origin and camera. The viewer
@@ -33,3 +35,42 @@ updating city data. Each name maps to segments [x1, z1, x2, z2] in model metres.
 Names come from BlenderGIS vertex groups common to both ends of a highway edge.
 Signs show mapped names and shared nodes, not surveyed sign locations. The
 distance readout measures straight-line ground distance from the camera target.
+
+## Akure North
+
+Keep `akure_north.blend` beside the South source. Install or build South first.
+North uses its geographic origin, elevation and boundary heights. The three
+overlapping BlenderGIS planes extend mainly east and northeast. The outer
+plane sets the footprint. Its intersection with South stays in the South
+model. The recovered `akure_north_srtm.tif` covers the middle plane.
+[Mapzen elevation tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)
+supply the remaining terrain. The Blender file has no road or building meshes.
+The builder reads OSM ways from four cached Overpass responses, deduplicates
+them by ID and estimates missing heights at 3 m per level or 6 m by default.
+
+The original cache lives in `blender/source/akure-north/` and is ignored by Git.
+To populate an empty cache, run from the repo root. A fresh OSM snapshot may
+change the counts, geometry and names.
+
+```sh
+cache=blender/source/akure-north
+mkdir -p "$cache"
+curl -fsSL https://s3.amazonaws.com/elevation-tiles-prod/skadi/N07/N07E005.hgt.gz -o "$cache/ak-N07E005.hgt.gz"
+for b in 7.16629,5.20751,7.1996,5.25 7.1996,5.24,7.2535,5.25 7.2535,5.20751,7.34069,5.25 7.16629,5.25,7.34069,5.42726
+do
+  curl -fsSL --compressed -G --max-time 250 -A 'BuildNG/1.0 (Akure Blender map import)' \
+    --data-urlencode "data=[out:json][timeout:110][bbox:$b];(way[building];way[highway];way[waterway];);out geom qt;" \
+    https://overpass-api.de/api/interpreter -o "$cache/ak-north-$b.json" || break
+done
+```
+
+With the cache in place, generate the extension and validate both models.
+
+```sh
+blender -b --factory-startup --disable-autoexec blender/akure_north.blend --python-exit-code 1 -P blender/build_akure.py
+pnpm check:coordinates
+```
+
+Open `/?place=akure-north` or choose Akure North on the World map. Keep
+`world/south-west/ondo/akure/akure-north/streets.json` in sync with its local
+`city.glb`. Both source projects and generated models stay out of Git.
