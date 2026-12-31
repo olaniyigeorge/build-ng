@@ -86,3 +86,20 @@ test("coordinate inspector separates focus, anchor and pasted map pins", () => {
   input.dispatchEvent(new window.Event("input"));
   assert.match(panel.querySelector(".comparison").textContent, /map centre/);
 });
+
+test("Northwest street coordinates agree with mapped FUTA and Orita Obele roads", () => {
+  const roads = JSON.parse(
+    readFileSync("world/south-west/ondo/akure/akure-northwest/streets.json"),
+  );
+  for (const [name, lat, lng] of [
+    ["FUTA South Gate Road", 7.2899481, 5.1558521], // OSM way 367515228
+    ["Orita Obele Road", 7.2915053, 5.160525], // OSM way 589739867
+    ["Stateline Road", 7.2906465, 5.152722], // OSM way 557068192
+  ]) {
+    const distance = nearestPoint(roads[name], project({ lat, lng })).distance;
+    assert.ok(
+      distance < 0.08,
+      name + " is " + distance + " m from the source node",
+    );
+  }
+});
