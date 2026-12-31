@@ -7,10 +7,6 @@ import {
   type Streets,
 } from "./streets.ts";
 
-const streets: Streets = data;
-const crossings = junctions(streets);
-const names = Object.keys(streets);
-
 export function wayfinding(
   panel: HTMLElement,
   camera: T.PerspectiveCamera,
@@ -18,7 +14,10 @@ export function wayfinding(
   height: (x: number, z: number) => number,
   visit: (name: string) => void,
   keyFor: (name: string) => string = (name) => name,
+  streets: Streets = data,
 ) {
+  const crossings = junctions(streets);
+  const names = Object.keys(streets).sort();
   const select = panel.querySelector("select")!;
   const search = document.createElement("div");
   search.className = "streetSearch";
