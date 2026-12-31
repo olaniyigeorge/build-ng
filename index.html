@@ -42,11 +42,48 @@
           <a target="_blank" rel="noopener">Check on OpenStreetMap ↗</a>
           <small>View centre</small>
           <div class="focusPoint"></div>
-          <p>X east · Z south · Y up from 350 m. Ground heights are estimates.</p>
-          <label>Compare anchor with a pin
+          <p>
+            X east · Z south · Y up from 350 m. Ground heights are estimates.
+          </p>
+          <label
+            >Compare anchor with a pin
             <input type="text" placeholder="Latitude, longitude or map URL" />
           </label>
           <div class="comparison" role="status"></div>
+        </details>
+        <details id="references">
+          <summary>Place references</summary>
+          <p>
+            Centre the view on the site, then choose photos or videos to pin it.
+            Files stay local. Download the ZIP before closing this tab.
+          </p>
+          <label
+            >Photos or videos
+            <input type="file" multiple accept="image/*,video/*" />
+          </label>
+          <label
+            >Site pin
+            <input type="text" placeholder="Latitude, longitude or pin URL" />
+          </label>
+          <div class="row">
+            <button type="button" data-site="anchor" disabled>
+              Selected place
+            </button>
+            <button type="button" data-site="centre" disabled>
+              View centre
+            </button>
+          </div>
+          <label
+            >Site name, shooting direction or measurements
+            <textarea
+              rows="2"
+              placeholder="Looking north from the junction…"
+            ></textarea>
+          </label>
+          <div role="status"></div>
+          <button type="button" class="green" disabled>
+            Download reference ZIP
+          </button>
         </details>
         <div id="editorControls">
           <div id="terrain">
@@ -138,8 +175,17 @@
           <option value="mouse">Mouse</option>
         </select>
         <span id="inputHint"></span>
+        <span id="eyeLevel" hidden></span>
       </p>
       <nav>
+        <button
+          id="inspectBack"
+          class="green"
+          hidden
+          title="Return to the previous view (Esc)"
+        >
+          Back
+        </button>
         <button data-mode="orbit">Orbit</button
         ><button data-mode="street">Street</button
         ><button data-mode="plan">Top view</button
@@ -285,9 +331,11 @@
         <button>Close</button>
       </div>
       <p>
-        Select a place to open it in 3D. Green shows mapped coverage. Amber
-        shows drafts and demos. Blue shows city streets and landmarks.
+        Select a place or double-click the map to inspect it at street level.
+        Green shows mapped coverage. Amber shows drafts and demos. Blue shows
+        city streets and landmarks.
       </p>
+      <p id="atlasNotice" role="status" hidden></p>
       <div class="atlasGrid">
         <div id="overview"></div>
         <div class="atlasPlaces">
