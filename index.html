@@ -35,6 +35,19 @@
           >© OpenStreetMap contributors</a
         >
         <div id="nearby"></div>
+        <details id="coordinates">
+          <summary>World coordinates</summary>
+          <small>Selected anchor</small>
+          <div class="anchorPoint"></div>
+          <a target="_blank" rel="noopener">Check on OpenStreetMap ↗</a>
+          <small>View centre</small>
+          <div class="focusPoint"></div>
+          <p>X east · Z south · Y up from 350 m. Ground heights are estimates.</p>
+          <label>Compare anchor with a pin
+            <input type="text" placeholder="Latitude, longitude or map URL" />
+          </label>
+          <div class="comparison" role="status"></div>
+        </details>
         <div id="editorControls">
           <div id="terrain">
             <div id="terrainInfo" hidden>
