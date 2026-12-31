@@ -58,7 +58,11 @@ test("New scene opens a usable Leaflet map and populates coverage", async () => 
   });
   const dialog = el("atlas");
   dialog.showModal = () => {};
-  dialog.close = () => {};
+  let closed = 0;
+  dialog.close = () => {
+    closed++;
+  };
+  let inspected;
   let selected = "";
   atlas(
     new Map([
@@ -83,9 +87,38 @@ test("New scene opens a usable Leaflet map and populates coverage", async () => 
       ],
     ]),
     () => "akure-south:5th Street",
+    (point) => {
+      inspected = point;
+      return true;
+    },
   )();
   assert.equal(el("directory").children.length, 3);
   assert.equal(el("directory").lastElementChild.textContent, "5th Street");
+  const pin = overview.querySelector(".leaflet-interactive");
+  const fire = (target, type) =>
+    target.dispatchEvent(
+      new window.MouseEvent(type, {
+        bubbles: true,
+        button: 0,
+        clientX: 350,
+        clientY: 225,
+      }),
+    );
+  fire(pin, "click");
+  fire(pin, "click");
+  fire(pin, "dblclick");
+  assert.ok(
+    inspected &&
+      Number.isFinite(inspected.lng) &&
+      Number.isFinite(inspected.lat),
+  );
+  await new Promise((resolve) => window.setTimeout(resolve, 350));
+  assert.equal(selected, "");
+  assert.equal(closed, 1);
+  inspected = undefined;
+  fire(overview, "dblclick");
+  assert.ok(inspected);
+  assert.equal(closed, 2);
   el("directory").children[1].click();
   assert.equal(selected, "b");
   const filter = el("filterPlaces");
