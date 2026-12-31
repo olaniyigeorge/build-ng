@@ -5,13 +5,24 @@ export function atlas(
   streets: Map<string, Street>,
   visit: (key: string) => void,
   extend: (point: Point, zoom: number) => void,
-  city = new Map<string, { name: string; point: Point; lines?: Point[][] }>(),
+  city = new Map<
+    string,
+    { name: string; point: Point; lines?: Point[][]; osm?: string }
+  >(),
   selected = () => "",
+  inspect?: (point: Point) => boolean,
 ) {
   const dialog = document.querySelector<HTMLDialogElement>("#atlas")!;
   const search = document.querySelector<HTMLInputElement>("#filterPlaces")!;
   let map: L.Map;
   const layers = L.layerGroup();
+  const notice = document.getElementById("atlasNotice")!;
+  let pending: number | undefined;
+  function cancelJump() {
+    window.clearTimeout(pending);
+    pending = undefined;
+  }
+  dialog.addEventListener("close", cancelJump);
   dialog.querySelector("button")!.onclick = () => dialog.close();
   document.getElementById("here")!.onclick = () => {
     const centre = map.getCenter(),
@@ -20,9 +31,29 @@ export function atlas(
     extend(centre, zoom);
   };
   return () => {
+    cancelJump();
+    notice.hidden = true;
     dialog.showModal();
     if (!map) {
-      map = L.map("overview", { minZoom: 2, maxZoom: 20, worldCopyJump: true });
+      map = L.map("overview", {
+        minZoom: 2,
+        maxZoom: 20,
+        worldCopyJump: true,
+        doubleClickZoom: !inspect,
+      });
+      if (inspect)
+        map.on("dblclick", (event) => {
+          cancelJump();
+          const point = event.latlng.wrap();
+          if (Math.abs(point.lat) <= 85 && inspect(point)) {
+            dialog.close();
+          } else {
+            notice.textContent =
+              "No open 3D ground here. Zoom in or choose a mapped place.";
+            notice.hidden = false;
+            map.setZoomAround(event.latlng, map.getZoom() + 1);
+          }
+        });
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxNativeZoom: 19,
         maxZoom: 20,
@@ -39,6 +70,7 @@ export function atlas(
     const entries: {
       button: HTMLButtonElement;
       group: L.LayerGroup;
+      detail: boolean;
       point: Point;
     }[] = [];
     function add(
@@ -47,10 +79,17 @@ export function atlas(
       point: Point,
       color: string,
       outline?: L.Path,
+      detail = false,
     ) {
       const jump = () => {
+        cancelJump();
         dialog.close();
         visit(key);
+      };
+      // Wait for a possible second click on a road, outline or pin.
+      const mapClick = () => {
+        cancelJump();
+        pending = window.setTimeout(jump, 320);
       };
       const button = document.createElement("button");
       button.textContent = name;
@@ -58,7 +97,7 @@ export function atlas(
       button.setAttribute("aria-current", String(key === selected()));
       list.append(button);
       const group = L.layerGroup();
-      outline?.addTo(group).on("click", jump);
+      outline?.addTo(group).on("click", mapClick);
       const label = document.createElement("span");
       label.textContent = name;
       const marker = L.circleMarker(point, {
@@ -70,13 +109,13 @@ export function atlas(
       })
         .bindTooltip(label)
         .addTo(group)
-        .on("click", jump);
+        .on("click", mapClick);
       if (key === selected()) current = marker;
       marker.on("mouseover", () => button.classList.add("onMap"));
       marker.on("mouseout", () => button.classList.remove("onMap"));
       button.onmouseenter = () => marker.openTooltip();
       button.onmouseleave = () => marker.closeTooltip();
-      entries.push({ button, group, point });
+      entries.push({ button, group, point, detail });
     }
     for (const [key, { place, layout }] of streets) {
       const draft = place.verification.level === "draft";
@@ -107,7 +146,7 @@ export function atlas(
         outline,
       );
     }
-    for (const [key, { name, point, lines }] of city) {
+    for (const [key, { name, point, lines, osm }] of city) {
       const outline = lines
         ? L.polyline(lines, {
             color: key === selected() ? "#bc6817" : "#266da4",
@@ -115,30 +154,41 @@ export function atlas(
             opacity: 0.7,
           })
         : undefined;
-      add(key, name, point, "#2265ab", outline);
+      add(key, name, point, "#2265ab", outline, !!osm && key !== selected());
     }
     const empty = document.createElement("p");
     empty.textContent = "No matching places";
 
+    function updatePins() {
+      const showDetails = !!search.value.trim() || map.getZoom() >= 15;
+      for (const { button, group, detail } of entries) {
+        if (!button.hidden && (!detail || showDetails)) group.addTo(layers);
+        else layers.removeLayer(group);
+      }
+      if (current && map.hasLayer(current)) current.bringToFront();
+    }
+    map.on("zoomend", updatePins);
+    dialog.addEventListener("close", () => map.off("zoomend", updatePins), {
+      once: true,
+    });
     function filter() {
-      layers.clearLayers();
+      cancelJump();
       const bounds = L.latLngBounds([]);
       const term = search.value.trim().toLowerCase();
-      for (const { button, group, point } of entries) {
+      for (const { button, point } of entries) {
         button.hidden = !button.textContent?.toLowerCase().includes(term);
         if (button.hidden) continue;
         bounds.extend(point);
-        group.addTo(layers);
       }
       if (bounds.isValid()) empty.remove();
       else list.append(empty);
-      if (current && map.hasLayer(current)) current.bringToFront();
       if (bounds.isValid())
         map.fitBounds(bounds, {
           padding: [30, 30],
           maxZoom: 17,
           animate: false,
         });
+      updatePins();
       list.scrollTop = 0;
     }
     search.value = "";
