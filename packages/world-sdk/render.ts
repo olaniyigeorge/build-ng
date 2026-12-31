@@ -561,7 +561,7 @@ export function viewer(
           const local = item.layout;
 
           const root = item === active ? activeRoot : new T.Group();
-          const { x, z, stretch } = placement(base, item);
+          const { x, z, stretch, stretchZ } = placement(base, item);
           const bearing = local.type === "area" ? 0 : dimensions(local).bearing;
           const cos = Math.cos(bearing),
             sin = Math.sin(bearing);
@@ -571,7 +571,7 @@ export function viewer(
                 if (!local.terrain) return layer.height(x, z);
                 const y = layer.height(
                   x + stretch * (cos * u - sin * v),
-                  z + sin * u + cos * v,
+                  z + stretchZ * (sin * u + cos * v),
                 );
                 return item === active
                   ? focus.y + (y - focus.y) * exaggeration
@@ -581,7 +581,7 @@ export function viewer(
           if (item === active) surface = height;
           const anchor = new T.Group();
           anchor.position.set(x, 0, z);
-          anchor.scale.x = stretch;
+          anchor.scale.set(stretch, 1, stretchZ);
           anchor.add(root);
           world.add(anchor);
           mounted.set(item, anchor);
