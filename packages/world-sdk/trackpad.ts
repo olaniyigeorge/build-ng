@@ -21,8 +21,8 @@ export function trackpadControls(
   function describe() {
     hint.textContent =
       mode.value === "trackpad"
-        ? "Two fingers to pan · Pinch to zoom · Option + swipe to orbit"
-        : "Drag to orbit · Right-drag to pan · Scroll to zoom";
+        ? "Two fingers to pan · Pinch to zoom · Option + swipe to orbit · Double-click to inspect"
+        : "Drag to orbit · Right-drag to pan · Scroll to zoom · Double-click to inspect";
   }
   describe();
   mode.onchange = () => {
