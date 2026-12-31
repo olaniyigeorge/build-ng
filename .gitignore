@@ -30,6 +30,7 @@ pnpm-debug.log*
 
 # Local Blender sources may contain proprietary imagery
 /blender/*.blend*
+/blender/source/akure-north/
 
 # Generated 3D models
 *.glb
