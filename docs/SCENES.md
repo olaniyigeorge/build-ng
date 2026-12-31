@@ -7,10 +7,27 @@ With the [Akure South model](../blender/README.md) installed, the homepage opens
 - **Baseline** shows the imported physical features. **Refresh from OpenStreetMap** replaces the selected local snapshot using the same bounds. Export first if you need the previous version. Refresh dates describe retrieval time. Real-world changes appear only when mapped and retrieved.
 - **Proposed** displays the separate additions on all loaded areas. Choose a tree, light, building or green space and click inside the green boundary. Undo removes the last addition. Switch to Baseline to hide all additions. Saved proposals survive refresh but should be reviewed against changed geometry.
 
-The viewer projects geographic anchors into the same coordinate system as the terrain. Across Akure South and North, the model and editable places share SRTM ground heights. The elevation profile reports the saved scene grid, which can differ from that surface. Oda Junction is an illustrative draft. The fictional Market Street demo appears only when selected and replaces overlapping sample blocks during that visit. Outside the model, panning loads and unloads 3D groups within 4.5 km of the camera target. The selected place stays mounted. A distant jump resets the local origin. The overview is 2D. Unmapped land has a flat placeholder ground. The browser still downloads the repository data at startup.
+The viewer projects geographic anchors into the same coordinate system as the terrain. Across Akure South, North, Northwest, Southwest and Oda Road South, the model and editable places share SRTM ground heights. The elevation profile reports the saved scene grid, which can differ from that surface. Oda Junction is an illustrative draft. The fictional Market Street demo appears only when selected and replaces overlapping sample blocks during that visit. Outside the model, panning loads and unloads 3D groups within 4.5 km of the camera target. The selected place stays mounted. A distant jump resets the local origin. The overview is 2D. Unmapped land has a flat placeholder ground. The browser still downloads the repository data at startup.
 
 Revisions stay in browser storage. Use Export ZIP and review the folder in version control to share a change. Local revisions take precedence over repository data for the same ID and bounds.
 
+
+## Take Me To
+
+Open **Scene info → Take Me To** and type a place or street. Press **Enter** or **Go** for the top suggestion, or use the arrow keys to choose a different result. Try **FUTA**, **Ijapo Estate**, **Akure Shopping Mall** or **5th St**. The search uses loaded scenes, landmarks, named roads and the [local OpenStreetMap directory](../blender/README.md#place-directory). It handles common abbreviations and some spelling errors. Map pins appear when searching World map or zooming in.
+
+The camera flies to 6 m above the local terrain. When a pin falls inside a building the viewer looks for an open spot within 120 m facing the pin. If none is available, the overview stays visible. **Back** returns to the destination overview.
+
+## Place references
+
+1. Centre the view on the site. Open **Scene info → Place references** and choose one or more photos or short videos of the same site.
+2. Choosing files freezes the view centre, camera bearing and selected scene for that batch. Switch the site pin to **Selected place** for the scene anchor or paste precise coordinates. Include the shooting direction, date and any known measurements in the notes. The recorded viewer bearing describes the virtual camera.
+3. Download the ZIP before refreshing or closing the tab. It contains the original files, including any embedded metadata, and `location.json` with WGS84 and world coordinates. Review it before sharing in chat. The viewer never uploads these files.
+4. Use the references to align the site and model visible details. Mark estimates for unseen sides or uncertain dimensions and keep the scene unverified until the evidence supports an update.
+
+## Inspect a street
+
+Double-click the ground in 3D or double-click a modelled spot on **World map** to move the camera 3.5 m above the terrain. The viewer looks for nearby open ground if the point is inside a mapped building. Use **Back** or **Escape** to return to the view before inspection. Use **Orbit** or **Top view** to look around from above. While placing objects, switch to **Move camera** first. Outside coverage, the World map stays open.
 
 ## Check a scene’s location
 
@@ -18,7 +35,7 @@ Open **Scene info → World coordinates**. The selected anchor stays fixed while
 
 The permanent origin is the Akure South BlenderGIS reference at 7.2364620905400745° N, 5.183422372342716° E and 350 m elevation. X increases east, Z increases south and Y increases up. The optional Y reading samples the underlying city terrain. `packages/world-sdk/coordinates.ts` converts WGS84 coordinates to Web Mercator offsets scaled by the cosine of the origin latitude. Use `project(point)` and `geographicPoint(worldOrigin, x, z)` for world coordinates. The renderer may rebase a distant scene for precision. Its reported world position stays fixed. Projected metres approximate local distances near the origin. Pin comparisons use great-circle distance.
 
-Run `pnpm check:coordinates` to check repo scenes and installed city models. Street anchors must be within 10 cm of the endpoint midpoint. Area anchors and bounds must agree with the saved layout. The viewer checks each model's shared origin, elevation and terrain corners against the original BlenderGIS planes within 10 cm. The tests also check a mapped Igoba Road point and the terrain join. These tolerances check the conversion. Real-world accuracy depends on the mapping, terrain and survey data.
+Run `pnpm check:coordinates` to check repo scenes and installed city models. Street anchors must be within 10 cm of the endpoint midpoint. Area anchors and bounds must agree with the saved layout. The viewer checks each model's shared origin, elevation and terrain corners against registered source bounds within 10 cm. The tests also compare street positions with mapped points on Igoba Road, FUTA South Gate Road, Orita Obele Road and Stateline Road and check the joins between the five terrain models. These tolerances check the conversion. Real-world accuracy depends on the mapping, terrain and survey data.
 
 ## Terrain and accuracy
 
