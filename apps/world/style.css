@@ -194,6 +194,14 @@ footer {
   white-space: nowrap;
   text-align: center;
 }
+#eyeLevel {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 760px) {
+  #inputHint {
+    display: none;
+  }
+}
 footer p,
 output {
   background: #142d28e6;
@@ -668,4 +676,39 @@ dialog:has(form[inert]) {
 #coordinates .comparison {
   margin-top: 6px;
   color: #006a4d;
+}
+
+.searchRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+  margin: 5px 0 7px;
+}
+.searchRow input {
+  min-width: 0;
+  margin: 0;
+  padding: 8px;
+  font-size: 13px;
+}
+.streetResults button:first-child:not(:has(~ button:focus)) {
+  color: #006a4d;
+  font-weight: 700;
+}
+.streetResults button {
+  overflow-wrap: anywhere;
+}
+#references {
+  font-size: 13px;
+  border-top: 1px solid #d5e0da;
+  padding-top: 9px;
+}
+#references input,
+#references textarea {
+  font-size: 13px;
+  padding: 7px;
+}
+#references [role="status"] {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  margin: 7px 0;
 }
