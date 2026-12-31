@@ -1,3 +1,4 @@
+import { layoutEast, layoutNorth } from "./coordinates.ts";
 import type { Terrain } from "./terrain.ts";
 import type { Place } from "./places.ts";
 import { worldPoint } from "./location.ts";
@@ -43,9 +44,9 @@ export function frame(b: Bounds) {
   worldPoint(south, west);
   const lat = (north + south) / 2,
     lng = (east + west) / 2;
-  const scale = 111320 * Math.cos((lat * Math.PI) / 180);
+  const scale = layoutEast(lat);
   const width = (east - west) * scale,
-    depth = (north - south) * 110600;
+    depth = (north - south) * layoutNorth;
   if (width < 1 || depth < 1) throw Error("Invalid map bounds.");
   if (Math.max(width, depth) > 1500)
     throw Error("Zoom in so both sides are under 1.5 km.");
@@ -54,7 +55,10 @@ export function frame(b: Bounds) {
     lng,
     width,
     depth,
-    project: ([x, y]: number[]): XY => [(x - lng) * scale, (lat - y) * 110600],
+    project: ([x, y]: number[]): XY => [
+      (x - lng) * scale,
+      (lat - y) * layoutNorth,
+    ],
   };
 }
 
