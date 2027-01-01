@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://build-ng.dev/schemas/property.schema.json",
+  "title": "BuildNG Developed Property & Assets Manifest",
+  "description": "Metadata and attachable media/tour assets (within & around videos, photos, floorplans, links) for a developed property or building in the 3D world.",
+  "type": "object",
+  "required": ["id", "name", "category", "status", "location", "assets"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "name": { "type": "string", "minLength": 2, "maxLength": 140 },
+    "category": {
+      "type": "string",
+      "enum": [
+        "commercial",
+        "residential",
+        "education",
+        "healthcare",
+        "transport",
+        "civic",
+        "hospitality",
+        "market",
+        "mixed"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": ["developed", "under-construction", "proposed"]
+    },
+    "location": {
+      "type": "object",
+      "required": ["lat", "lng"],
+      "additionalProperties": false,
+      "properties": {
+        "lat": { "type": "number", "minimum": -90, "maximum": 90 },
+        "lng": { "type": "number", "minimum": -180, "maximum": 180 },
+        "address": { "type": "string" },
+        "osm": { "type": "string" },
+        "radiusMetres": { "type": "number", "minimum": 10, "maximum": 500 }
+      }
+    },
+    "summary": { "type": "string", "maxLength": 500 },
+    "specs": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "floors": { "type": "integer", "minimum": 1, "maximum": 200 },
+        "heightMetres": { "type": "number", "minimum": 2, "maximum": 800 },
+        "floorAreaSqm": { "type": "number", "minimum": 10 },
+        "capacity": { "type": "string" },
+        "hours": { "type": "string" },
+        "yearBuilt": { "type": "integer", "minimum": 1800, "maximum": 2100 }
+      }
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "title", "url"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "video-within",
+              "video-around",
+              "photo",
+              "floorplan",
+              "document",
+              "link"
+            ]
+          },
+          "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+          "url": { "type": "string", "minLength": 1 },
+          "poster": { "type": "string" },
+          "durationSeconds": { "type": "number", "minimum": 0 },
+          "description": { "type": "string", "maxLength": 300 }
+        }
+      }
+    },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}
