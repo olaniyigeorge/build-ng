@@ -1,0 +1,223 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://build-ng.dev/schemas/engine-config.schema.json",
+  "title": "BuildNG OS Engine Run Config",
+  "description": "Declarative JSON configuration that drives the open-source BuildNG 3D engine in recording, gameplay, or watchplay mode for any registered use case.",
+  "type": "object",
+  "required": [
+    "version",
+    "engine",
+    "useCase",
+    "mode",
+    "scenario",
+    "camera",
+    "playback",
+    "presentation",
+    "captions"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "const": "1.0" },
+    "engine": { "const": "buildng-os-engine" },
+    "useCase": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 80,
+      "pattern": "^[a-z0-9-]+$",
+      "description": "Use-case slug built on top of the BuildNG OS engine (e.g., akure-city-lab)."
+    },
+    "mode": {
+      "type": "string",
+      "enum": ["recording", "gameplay", "watchplay"]
+    },
+    "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+    "naturalScript": { "type": "string", "maxLength": 4000 },
+    "scenario": {
+      "type": "object",
+      "required": [
+        "experience",
+        "origin",
+        "destination",
+        "departure",
+        "localLimit",
+        "children",
+        "seats"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "experience": {
+          "type": "string",
+          "enum": ["distance", "transport", "parks", "school", "health"]
+        },
+        "origin": { "$ref": "#/$defs/namedPoint" },
+        "destination": { "$ref": "#/$defs/namedPoint" },
+        "departure": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1439,
+          "description": "Minutes after midnight local time."
+        },
+        "localLimit": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 80
+        },
+        "children": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "seats": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "service": {
+          "type": "object",
+          "required": [
+            "name",
+            "seats",
+            "interval",
+            "managedInterval",
+            "boarding",
+            "bayBoarding"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+            "seats": { "type": "integer", "minimum": 1, "maximum": 180 },
+            "interval": { "type": "integer", "minimum": 1, "maximum": 180 },
+            "managedInterval": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 180
+            },
+            "boarding": { "type": "number", "minimum": 0, "maximum": 60 },
+            "bayBoarding": { "type": "number", "minimum": 0, "maximum": 60 }
+          }
+        },
+        "staffing": {
+          "type": "object",
+          "required": [
+            "doctors",
+            "nurses",
+            "hours",
+            "plannedDoctors",
+            "plannedNurses"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "doctors": { "type": "integer", "minimum": 0, "maximum": 10000 },
+            "nurses": { "type": "integer", "minimum": 0, "maximum": 10000 },
+            "hours": { "type": "integer", "minimum": 1, "maximum": 24 },
+            "plannedDoctors": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "plannedNurses": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            }
+          }
+        }
+      }
+    },
+    "camera": {
+      "type": "object",
+      "required": ["mode", "track", "heightMetres", "view"],
+      "additionalProperties": false,
+      "properties": {
+        "mode": { "type": "string", "enum": ["overview", "drone"] },
+        "track": { "type": "integer", "enum": [0, 1] },
+        "heightMetres": { "type": "number", "minimum": 20, "maximum": 400 },
+        "view": { "type": "string", "enum": ["3d", "2d"] }
+      }
+    },
+    "playback": {
+      "type": "object",
+      "required": [
+        "durationSeconds",
+        "speed",
+        "loop",
+        "autoplay",
+        "visible"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "durationSeconds": { "type": "number", "minimum": 5, "maximum": 300 },
+        "speed": { "type": "number", "minimum": 0.25, "maximum": 4 },
+        "speedRamp": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["at", "speed"],
+            "additionalProperties": false,
+            "properties": {
+              "at": { "type": "number", "minimum": 0, "maximum": 1 },
+              "speed": { "type": "number", "minimum": 0.25, "maximum": 4 }
+            }
+          }
+        },
+        "loop": { "type": "boolean" },
+        "autoplay": { "type": "boolean" },
+        "visible": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": { "type": "boolean" }
+        }
+      }
+    },
+    "presentation": {
+      "type": "object",
+      "required": [
+        "overlayMode",
+        "style",
+        "watermark",
+        "showRouteTrace",
+        "showMetrics",
+        "showCaptions"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "overlayMode": {
+          "type": "string",
+          "enum": ["overlay", "baked"],
+          "description": "'overlay' keeps the recorded video 100% text-free and renders glassmorphism HUD exclusively in the player; 'baked' burns the Strava card into the video file and hides the player overlay."
+        },
+        "style": { "type": "string", "enum": ["strava", "minimal", "clean"] },
+        "watermark": { "type": "string", "enum": ["subtle", "none"] },
+        "showRouteTrace": { "type": "boolean" },
+        "showMetrics": { "type": "boolean" },
+        "showCaptions": { "type": "boolean" }
+      }
+    },
+    "captions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["at", "text"],
+        "additionalProperties": false,
+        "properties": {
+          "at": { "type": "number", "minimum": 0, "maximum": 1 },
+          "text": { "type": "string", "minLength": 1, "maxLength": 240 }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "namedPoint": {
+      "type": "object",
+      "required": ["name", "lat", "lng"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "lat": { "type": "number", "minimum": -90, "maximum": 90 },
+        "lng": { "type": "number", "minimum": -180, "maximum": 180 }
+      }
+    }
+  }
+}
