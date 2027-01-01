@@ -79,3 +79,28 @@ test("trackpad gestures pan, orbit and zoom independently of mouse wheel zoom", 
   controls.dispose();
   window.close();
 });
+
+test("drone retains pan, zoom and orbit around turns and can recenter", async () => {
+  const { flightCamera } =
+    await import("../packages/city-engine/flight-camera.ts");
+  const camera = new PerspectiveCamera(48, 1, 1, 1000);
+  const controls = new OrbitControls(camera, null);
+  const rig = flightCamera(camera, controls);
+  const ground = () => 0;
+  const tick = (x, z = 0) => rig.follow({ x, z: z + 80 }, { x, z }, 60, ground);
+  tick(0);
+  assert.equal(controls.getDistance(), 100);
+  controls.target.set(10, 0, 0);
+  camera.position.set(50, 30, 0);
+  controls.update();
+  tick(5);
+  assert.ok(controls.target.distanceTo({ x: 15, y: 0, z: 0 }) < 1e-5);
+  assert.ok(camera.position.distanceTo({ x: 55, y: 30, z: 0 }) < 1e-5);
+  rig.follow({ x: 85, z: 0 }, { x: 5, z: 0 }, 60, ground);
+  assert.ok(controls.target.distanceTo({ x: 5, y: 0, z: -10 }) < 1e-5);
+  assert.ok(Math.abs(controls.getDistance() - 50) < 1e-5);
+  rig.reset();
+  tick(5);
+  assert.ok(controls.target.distanceTo({ x: 5, y: 0, z: 0 }) < 1e-5);
+  assert.ok(camera.position.distanceTo({ x: 5, y: 60, z: 80 }) < 1e-5);
+});
