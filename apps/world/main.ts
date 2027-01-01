@@ -1,5 +1,7 @@
 import { takeMeTo } from "./search.ts";
 import { references } from "./references.ts";
+import { journeyController } from "./journey-ui.ts";
+import { propertyInspector } from "./property-ui.ts";
 import {
   geographicPoint,
   project,
@@ -74,7 +76,36 @@ function register(key: string, street: Street) {
   );
 }
 
+async function checkAccess() {
+  const response = await fetch("/access/session", { cache: "no-store" });
+  if (!response.ok) throw Error("Session check unavailable");
+  const { role } = await response.json();
+  if (role !== "paid" && role !== "admin") {
+    location.reload();
+    return false;
+  }
+  el("accountRole").textContent = role === "admin" ? "Admin" : "Member";
+  return true;
+}
+
 async function start() {
+  if (!(await checkAccess())) return;
+  el("signOut").onclick = async () => {
+    try {
+      const response = await fetch("/access/logout", { method: "POST" });
+      if (response.status === 204) return location.reload();
+    } catch {}
+    message("Could not sign out. Please retry.");
+  };
+  const refreshAccess = () =>
+    checkAccess().catch(() => message("Unable to check your session."));
+  window.addEventListener("pageshow", (e) => {
+    if (e.persisted) refreshAccess();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) refreshAccess();
+  });
+  window.setInterval(refreshAccess, 30000);
   const manifests = import.meta.glob<Place>("/world/*/*/*/*/place.json", {
     eager: true,
     import: "default",
@@ -479,32 +510,98 @@ async function start() {
     };
     show(key);
     const { x, z } = project(point, world.region?.origin ?? origin(active));
-    if (
-      !world.inspect(
-        x,
-        z,
-        6,
-        before && before === world.region ? from : undefined,
-      )
-    )
-      message("No open ground nearby. Showing the destination from above.");
-  });
-  references(el("references"), () => {
-    const base = world.region?.origin ?? origin(active);
-    const { x, z } = world.controls.target;
-    const { position } = world.camera;
-    const selected = city?.points.get(places.value);
-    return {
-      scene: places.value,
-      name: places.selectedOptions[0].text,
-      osm: selected?.osm,
-      anchor: selected?.point ?? active.place.anchor,
-      centre: geographicPoint(base, x, z),
-      camera: geographicPoint(base, position.x, position.z),
-      bearing:
-        (360 - (world.controls.getAzimuthalAngle() * 180) / Math.PI) % 360,
+    const flyFrom = before && before === world.region ? from : undefined;
+    if (world.inspect(x, z, 6, flyFrom)) return;
+    // If the exact spot has no open ground nearby, fly to the closest valid scene.
+    const candidates: { key: string; name: string; point: Point; dist: number }[] =
+      [];
+    const metric = (p: Point) => {
+      const q = project(p, world.region?.origin ?? origin(active));
+      return Math.hypot(q.x - x, q.z - z);
     };
+    for (const [k, s] of streets) {
+      if (k === key || s.place.id.endsWith("/market-street-demo")) continue;
+      candidates.push({
+        key: k,
+        name: s.place.name,
+        point: s.place.anchor,
+        dist: metric(s.place.anchor),
+      });
+    }
+    for (const [k, entry] of city?.points ?? []) {
+      if (k === key || entry.name === "Full extent") continue;
+      candidates.push({
+        key: k,
+        name: entry.name,
+        point: entry.point,
+        dist: metric(entry.point),
+      });
+    }
+    candidates.sort((a, b) => a.dist - b.dist);
+    for (const nearest of candidates.slice(0, 8)) {
+      const q = project(nearest.point, world.region?.origin ?? origin(active));
+      if (world.inspect(q.x, q.z, 6, flyFrom)) {
+        message(
+          "No open ground at that pin. Flew to the closest open scene (" +
+            nearest.name +
+            ").",
+        );
+        return;
+      }
+    }
+    message("No open ground nearby. Showing the destination from above.");
+  }, ({ point, earthView }) => {
+    if (city) {
+      const projected = project(point, city.region.origin);
+      if (city.region.contains(projected.x, projected.z)) {
+        if (!cityView) show(cityKey);
+        if (earthView) {
+          world.flyToEarthView(projected.x, projected.z, earthView);
+        } else {
+          world.inspect(projected.x, projected.z, 6);
+        }
+        properties.openByPoint(point);
+        return;
+      }
+    }
+    // Location is outside the currently loaded 3D city (e.g. Eko Atlantic, Lagos):
+    // open New scene centered on the exact Google Earth view for 1-click 3D OSM import.
+    const dist = earthView?.distanceMetres ?? 450;
+    const zoom = Math.max(
+      15,
+      Math.min(19, Math.round(25.5 - Math.log2(Math.max(60, dist)))),
+    );
+    newStreet(point, zoom);
+    message(
+      `Centered on ${point.lat.toFixed(5)}, ${point.lng.toFixed(5)} · click Import visible area to generate this 3D scene.`,
+    );
   });
+  references(
+    el("references"),
+    () => {
+      const base = world.region?.origin ?? origin(active);
+      const { x, z } = world.controls.target;
+      const { position } = world.camera;
+      const selected = city?.points.get(places.value);
+      return {
+        scene: places.value,
+        name: places.selectedOptions[0].text,
+        osm: selected?.osm,
+        anchor: selected?.point ?? active.place.anchor,
+        centre: geographicPoint(base, x, z),
+        camera: geographicPoint(base, position.x, position.z),
+        bearing:
+          (360 - (world.controls.getAzimuthalAngle() * 180) / Math.PI) % 360,
+      };
+    },
+    (street, daylightMinutes) => {
+      create(street);
+      world.daylight(daylightMinutes);
+      message(
+        `Built "${street.place.name}" from real-life video · ready to explore & edit.`,
+      );
+    },
+  );
   places.onchange = () => show(places.value);
   kind.onchange = tools;
   el("undo").onclick = () => {
@@ -784,6 +881,17 @@ async function start() {
     (el("traffic").textContent = world.toggle()
       ? "Ⅱ Pause traffic"
       : "▷ Play traffic");
+  const journey = journeyController(
+    world,
+    () => world.region?.origin ?? origin(active),
+    () => places.selectedOptions[0]?.text || "BuildNG",
+    message,
+  );
+  const properties = propertyInspector(
+    world,
+    () => world.region?.origin ?? origin(active),
+    message,
+  );
   if (!timer) output.textContent = "";
   const params = new URLSearchParams(location.search);
   const requested = params.get("place");
@@ -806,6 +914,27 @@ async function start() {
     if (requestedTile)
       message("Akure model unavailable. See blender/README.md.");
   } else newStreet();
+
+  const openLab = el("openLab") as HTMLButtonElement;
+  let lab: ReturnType<typeof import("./lab.ts").cityLab> | undefined;
+  openLab.onclick = async () => {
+    journey.close();
+    properties.close();
+    openLab.disabled = true;
+    try {
+      if (!lab) {
+        const { cityLab } = await import("./lab.ts");
+        lab = cityLab(world, city, streets, () => show(cityKey));
+      }
+      await lab.toggle();
+    } catch (error) {
+      console.error(error);
+      message("City lab could not load the road network. Try again.");
+    } finally {
+      openLab.disabled = false;
+    }
+  };
+  if (params.get("lab") === "1") openLab.click();
 }
 start().catch((e) => {
   output.textContent = "Unable to start the viewer. " + e;
