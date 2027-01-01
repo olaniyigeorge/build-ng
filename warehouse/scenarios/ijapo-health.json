@@ -1,0 +1,28 @@
+{
+  "origin": "Ijapo Estate",
+  "destination": "First Mercy Specialist Hospital",
+  "input": {
+    "experience": "health",
+    "from": {
+      "lat": 7.2651735,
+      "lng": 5.2016445,
+      "osm": "node/3651962631"
+    },
+    "to": {
+      "lat": 7.2536556,
+      "lng": 5.1827604,
+      "osm": "way/1296015365"
+    },
+    "departure": 450,
+    "localLimit": 15,
+    "children": 30,
+    "seats": 18,
+    "staffing": {
+      "doctors": 2,
+      "nurses": 4,
+      "hours": 8,
+      "plannedDoctors": 3,
+      "plannedNurses": 6
+    }
+  }
+}
