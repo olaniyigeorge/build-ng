@@ -6,14 +6,21 @@ BuildNG is a living 3D representation of Nigeria that people can explore like a 
 
 ---
 
+## City lab
+
+Visitors can watch five recorded Akure flyovers with Strava-style route cards and gameplay-like playback controls (play/pause, `0.25×`–`4×` speed, scrub, loop, HUD toggle). Paid members and admins can open **City lab** to compare routes, local speed limits, managed motor parks, school shuttles and healthcare access, script scenarios in natural language or JSON (including via the BuildNG MCP server), and record Strava-style 3D flights. [Read the model assumptions](docs/CITY_LAB.md), [drive the OS engine via natural language & MCP](docs/ENGINE_MCP.md), and [reproduce a comparison in SQLite](warehouse/README.md#reproduce-city-lab-comparisons).
+
 ## Run the street editor
 
 Use Node.js 24+ and pnpm 12. From the repository root, run
 
 ```sh
 pnpm install
+pnpm access:key grant owner admin 365
 pnpm dev
 ```
+
+For first-time setup, save the private key printed by the grant command. Select **Member sign in** and paste it to open the interactive city. Reuse the same key on future visits. Running the grant command again replaces that account’s key. See [access and deployment](docs/CITY_LAB.md#access-and-deployment) for paid access, expiry and sign-out.
 
 Vite opens the local preview in your browser. Use the address printed in the terminal if it doesn't open automatically. Keep the terminal running and use Ctrl+C to stop. The viewer requires WebGL 2.
 
@@ -23,7 +30,7 @@ Use **Scene info → [Take Me To](docs/SCENES.md#take-me-to)** to fly to a place
 
 Try **Edit a copy** on Market Street, select **Top view**, choose a tree and tap beside the road. Or open **New scene → Visible area**, frame a neighbourhood and click **Import visible area** to generate a 3D scene from OpenStreetMap. Choose **Single street** for the two-pin editor. Use **Continue street** to reuse the previous endpoint. See [Build a street](docs/SCENES.md) for the reference checklist, controls and export steps.
 
-Run `pnpm test` to check the scene data and geometry, `pnpm build` to type-check and generate `dist/`, and `pnpm preview` to serve the production build locally.
+Run `pnpm test` to check the scene data and geometry, `pnpm build` to type-check and generate `dist/`, and `pnpm preview` to serve the production build locally. Use `pnpm start` for the gated Node server. Publishing `dist/` directly would expose the interactive assets.
 
 ## Why BuildNG Exists
 
