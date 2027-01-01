@@ -1,3 +1,9 @@
+import {
+  readLocation,
+  type GoogleEarthView,
+} from "../../packages/world-sdk/location.ts";
+import type { Point } from "../../packages/world-sdk/places.ts";
+
 function normal(text: string) {
   return text
     .normalize("NFD")
@@ -12,6 +18,12 @@ function normal(text: string) {
 
 const aliases: Record<string, string[]> = {
   "federal university of technology akure": ["futa", "futa campus"],
+  "national open university of nigeria akure": [
+    "noun",
+    "noun akure",
+    "open university",
+    "national open university",
+  ],
   "akure southwest": ["south west", "akure south west", "southwest"],
   "akure northwest": ["north west", "akure north west", "northwest"],
   "akure south": ["city centre", "city center"],
@@ -55,22 +67,51 @@ export function matchScore(text: string, query: string) {
 export function takeMeTo(
   select: HTMLSelectElement,
   visit: (key: string) => void,
+  visitLocation?: (loc: {
+    point: Point;
+    earthView?: GoogleEarthView;
+  }) => void,
 ) {
   const search = document.createElement("div");
   search.className = "streetSearch";
   search.setAttribute("role", "search");
   search.innerHTML = `<label for="destination">Take Me To</label>
-    <div class="searchRow"><input id="destination" type="search" placeholder="Place, landmark or street" autocomplete="off" enterkeyhint="go">
+    <div class="searchRow"><input id="destination" type="search" placeholder="Place, street or Google Earth URL" autocomplete="off" enterkeyhint="go">
     <button class="green" type="button">Go</button></div>
     <div class="streetResults" hidden></div>`;
   select.before(search);
   const input = search.querySelector("input")!;
   const results = search.querySelector<HTMLElement>(".streetResults")!;
   const go = search.querySelector("button")!;
+  function tryLocation() {
+    if (!visitLocation) return null;
+    try {
+      return readLocation(input.value);
+    } catch {
+      return null;
+    }
+  }
   function filter() {
     results.replaceChildren();
     results.hidden = !input.value.trim();
     if (results.hidden) return;
+    const loc = tryLocation();
+    if (loc) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = loc.earthView
+        ? `Fly to Google Earth view (${loc.point.lat.toFixed(4)}, ${loc.point.lng.toFixed(4)})`
+        : `Fly to coordinates (${loc.point.lat.toFixed(4)}, ${loc.point.lng.toFixed(4)})`;
+      button.onmousedown = (e) => e.preventDefault();
+      button.onclick = () => {
+        results.hidden = true;
+        input.value = "";
+        input.blur();
+        visitLocation?.(loc);
+      };
+      results.append(button);
+      return;
+    }
     const matches = Array.from(select.options, (option) => ({
       option,
       score: matchScore(option.text, input.value),
@@ -81,7 +122,7 @@ export function takeMeTo(
           a.score - b.score || a.option.text.length - b.option.text.length,
       );
     if (!matches.length)
-      results.textContent = "No mapped matches. Try a nearby street.";
+      results.textContent = "No mapped matches. Try a nearby street or paste a Google Earth URL.";
     for (const { option } of matches.slice(0, 10)) {
       const button = document.createElement("button");
       button.type = "button";
