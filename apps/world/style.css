@@ -5,8 +5,13 @@ body {
   margin: 0;
   color: #172f2a;
   font:
-    14px/1.45 system-ui,
+    300 14px/1.48 -apple-system,
+    BlinkMacSystemFont,
+    "Inter",
+    "Segoe UI",
+    system-ui,
     sans-serif;
+  -webkit-font-smoothing: antialiased;
   overflow: hidden;
   background: #c7e5ed;
 }
@@ -46,10 +51,10 @@ header button {
 .brand {
   display: flex;
   align-items: center;
-  padding: 10px 17px;
-  font-weight: 850;
-  font-size: 22px;
-  letter-spacing: -1px;
+  padding: 9px 16px;
+  font-weight: 300;
+  font-size: 21px;
+  letter-spacing: -0.03em;
 }
 .brand svg {
   margin-right: 9px;
@@ -57,6 +62,9 @@ header button {
 .brand span,
 small {
   color: #00865a;
+}
+.brand span {
+  font-weight: 500;
 }
 button,
 select,
@@ -66,7 +74,7 @@ textarea {
   color: inherit;
   border: none;
   border-radius: 9px;
-  padding: 11px;
+  padding: 10px 11px;
   background: #ecf1ed;
   min-width: 0;
 }
@@ -74,7 +82,7 @@ button,
 select,
 summary {
   cursor: pointer;
-  font-weight: 650;
+  font-weight: 400;
 }
 button:hover {
   background: #dbe4df;
@@ -711,4 +719,504 @@ dialog:has(form[inert]) {
   white-space: pre-line;
   overflow-wrap: anywhere;
   margin: 7px 0;
+}
+
+#signOut {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+@media (max-width: 750px) {
+  #accountRole {
+    display: none;
+  }
+  header #signOut {
+    padding: 0 8px;
+  }
+}
+@media (max-width: 460px) {
+  header .brand {
+    font-size: 0;
+    padding: 5px;
+  }
+  header .brand svg {
+    margin: 0;
+  }
+}
+
+/* Manual game controls & journey recorder HUD */
+#journeyHud {
+  position: fixed;
+  left: 24px;
+  bottom: 92px;
+  width: 286px;
+  max-height: calc(100dvh - 180px);
+  overflow: auto;
+  z-index: 5;
+  padding: 15px;
+  border-radius: 18px;
+  background: rgba(12, 24, 21, 0.84);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #fff;
+  box-shadow: 0 14px 36px rgba(8, 22, 18, 0.34);
+  font-size: 12px;
+  font-weight: 300;
+}
+#journeyHud[hidden] {
+  display: none;
+}
+#journeyHud .jHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 8px;
+}
+#journeyHud small {
+  color: #7ee9bf;
+  font-weight: 300;
+  font-size: 10px;
+}
+#journeyHud h3 {
+  margin: 2px 0 0;
+  font-size: 16px;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+}
+#journeyHud button,
+#journeyHud select {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-weight: 300;
+  font-size: 12px;
+  padding: 7px 9px;
+  border-radius: 10px;
+}
+#journeyHud button:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+#journeyHud .jModes {
+  display: flex;
+  gap: 5px;
+  margin-top: 11px;
+}
+#journeyHud .jModes button {
+  flex: 1;
+}
+#journeyHud .jModes button[aria-pressed="true"] {
+  background: #4be3ad;
+  color: #08241b;
+  font-weight: 400;
+}
+#journeyHud .jTelemetry {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-top: 10px;
+  padding: 9px 6px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  text-align: center;
+}
+#journeyHud .jTelemetry span {
+  display: block;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: rgba(255, 255, 255, 0.58);
+}
+#journeyHud .jTelemetry strong {
+  display: block;
+  font-size: 12px;
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+  margin-top: 2px;
+}
+#journeyHud .jPad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  margin-top: 10px;
+}
+#journeyHud .jPad button {
+  padding: 8px 4px;
+  touch-action: none;
+  user-select: none;
+}
+#journeyHud .jHint {
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 11px;
+  margin: 8px 0 0;
+}
+#journeyHud .jOverlayLabel {
+  margin-top: 9px;
+  font-size: 11px;
+  font-weight: 300;
+  color: rgba(255, 255, 255, 0.78);
+}
+#journeyHud .jOverlayLabel select {
+  margin-top: 4px;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.12);
+}
+#journeyHud .jOverlayLabel option {
+  color: #162621;
+  background: #fff;
+}
+#journeyHud .jActions {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+#journeyHud .jRecBtn {
+  flex: 1.5;
+  background: #0d7a58;
+  color: #fff;
+  font-weight: 400;
+}
+#journeyHud .jRecBtn.recording {
+  background: #b83a28;
+}
+#journeyHud #jReplay {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+#journeyHud .jReplayBar,
+#journeyHud .jSpeeds {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-variant-numeric: tabular-nums;
+}
+#journeyHud #jScrub {
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  accent-color: #4be3ad;
+}
+#journeyHud #jVideoLink {
+  color: #7ee9bf;
+  text-decoration: none;
+  margin-left: auto;
+}
+#journeyHud #jStatus {
+  color: #9ee8c8;
+  font-size: 11px;
+  margin: 8px 0 0;
+}
+@media (max-width: 680px) {
+  #journeyHud {
+    left: 10px;
+    right: 10px;
+    width: auto;
+    bottom: 72px;
+  }
+}
+
+/* Clickable property / building gameplay inspector card */
+#propertyCard {
+  position: fixed;
+  left: 24px;
+  top: 88px;
+  width: 342px;
+  max-height: calc(100dvh - 180px);
+  overflow: auto;
+  z-index: 6;
+  padding: 16px;
+  border-radius: 18px;
+  background: rgba(12, 24, 21, 0.86);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #fff;
+  box-shadow: 0 18px 44px rgba(7, 20, 17, 0.38);
+  font-size: 12px;
+  font-weight: 300;
+}
+#propertyCard[hidden] {
+  display: none;
+}
+#propertyCard .pHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 8px;
+}
+#propertyCard small {
+  color: #7ee9bf;
+  font-size: 10px;
+  font-weight: 300;
+  letter-spacing: 0.13em;
+}
+#propertyCard h3 {
+  margin: 2px 0 0;
+  font-size: 18px;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+}
+#propertyCard #pAddr {
+  margin: 2px 0 0;
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 11px;
+}
+#propertyCard #pSummary {
+  margin: 10px 0 0;
+  color: rgba(255, 255, 255, 0.84);
+  font-size: 12px;
+  line-height: 1.48;
+}
+#propertyCard button {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-weight: 300;
+  font-size: 12px;
+  padding: 7px 10px;
+  border-radius: 10px;
+}
+#propertyCard button:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+#propertyCard .pPrimary {
+  background: #4be3ad;
+  color: #08241b;
+  font-weight: 400;
+}
+#propertyCard .pPrimary:hover {
+  background: #72eec1;
+}
+#propertyCard .pSpecs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-top: 11px;
+  padding: 9px 6px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  text-align: center;
+}
+#propertyCard .pSpecs span {
+  display: block;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: rgba(255, 255, 255, 0.56);
+}
+#propertyCard .pSpecs strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+}
+#propertyCard .pActions {
+  display: flex;
+  gap: 7px;
+  margin-top: 11px;
+}
+#propertyCard .pActions button,
+#propertyCard .pEarthBtn {
+  flex: 1;
+  text-align: center;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-weight: 300;
+  font-size: 12px;
+  padding: 7px 10px;
+  border-radius: 10px;
+}
+#propertyCard .pEarthBtn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+#propertyCard .pPrimary {
+  background: #4be3ad;
+  color: #08241b;
+  font-weight: 400;
+}
+/* Floating Google Earth-style 3D beacons over developed properties */
+#propertyBeacons {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+.studying #propertyBeacons {
+  display: none;
+}
+.propBeacon {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px 5px 7px;
+  border-radius: 999px;
+  background: rgba(12, 24, 21, 0.72);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 300;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(8, 22, 18, 0.28);
+}
+.propBeacon[hidden] {
+  display: none;
+}
+.propBeacon:hover,
+.propBeacon.active {
+  background: rgba(75, 227, 173, 0.92);
+  color: #08241b;
+  border-color: #fff;
+  font-weight: 400;
+}
+.propBeacon .propDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4be3ad;
+  box-shadow: 0 0 0 3px rgba(75, 227, 173, 0.28);
+}
+.propBeacon:hover .propDot,
+.propBeacon.active .propDot {
+  background: #08241b;
+  box-shadow: none;
+}
+#propertyCard .pTabs {
+  display: flex;
+  gap: 4px;
+  margin-top: 12px;
+  padding: 3px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.07);
+}
+#propertyCard .pTabs button {
+  flex: 1;
+  background: transparent;
+  padding: 6px 8px;
+  border-radius: 9px;
+}
+#propertyCard .pTabs button[aria-selected="true"] {
+  background: rgba(255, 255, 255, 0.92);
+  color: #0b1c17;
+  font-weight: 400;
+}
+#propertyCard #pStageWrap {
+  margin-top: 10px;
+}
+#propertyCard video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 12px;
+  background: #081310;
+}
+#propertyCard .pVideoBar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 7px;
+}
+#propertyCard #pScrub {
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  accent-color: #4be3ad;
+}
+#propertyCard .pSpd {
+  padding: 4px 6px;
+  font-size: 11px;
+}
+#propertyCard .pSpd[aria-pressed="true"] {
+  background: #4be3ad;
+  color: #08241b;
+  font-weight: 400;
+}
+#propertyCard .pClipList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 7px;
+}
+#propertyCard .pClipList button[aria-pressed="true"] {
+  background: rgba(75, 227, 173, 0.24);
+  color: #7ee9bf;
+}
+#propertyCard .pEmpty {
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+}
+#propertyCard .pEmpty p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 12px;
+}
+#propertyCard .pAssetList {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+#propertyCard .pAssetRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.06);
+}
+#propertyCard .pAssetKind {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding: 3px 6px;
+  border-radius: 999px;
+  background: rgba(75, 227, 173, 0.18);
+  color: #7ee9bf;
+  flex: none;
+}
+#propertyCard .pAssetInfo {
+  flex: 1;
+  min-width: 0;
+}
+#propertyCard .pAssetInfo strong {
+  display: block;
+  font-weight: 400;
+  font-size: 12px;
+}
+#propertyCard .pAssetInfo small {
+  display: block;
+  color: rgba(255, 255, 255, 0.56);
+  letter-spacing: 0;
+  text-transform: none;
+}
+#propertyCard .pAssetRow a {
+  color: #7ee9bf;
+  text-decoration: none;
+  font-size: 11px;
+  flex: none;
+}
+#propertyCard .pUploadRow {
+  margin-top: 10px;
+}
+#propertyCard #pAttachBtn {
+  width: 100%;
+  border: 1px dashed rgba(255, 255, 255, 0.24);
+  background: transparent;
+}
+@media (max-width: 680px) {
+  #propertyCard {
+    left: 10px;
+    right: 10px;
+    top: auto;
+    bottom: 72px;
+    width: auto;
+    max-height: 54dvh;
+  }
 }
