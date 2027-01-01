@@ -291,7 +291,8 @@ export function viewer(
   ground.position.y = -0.08;
   ground.receiveShadow = true;
   scene.add(ground);
-  scene.add(new T.HemisphereLight(0xfffaff, 0xf4cead, 1.85), sun, world);
+  const skyLight = new T.HemisphereLight(0xfffaff, 0xf4cead, 1.85);
+  scene.add(skyLight, sun, world);
   const cars = [
     0xffb300,
     white,
@@ -314,6 +315,7 @@ export function viewer(
   let destination: number[] | undefined;
   const focus = new T.Vector3();
   let dirty = true;
+  let afterRender: ((canvas: HTMLCanvasElement) => void) | undefined;
   let streetView = false;
   scene.add(sun.target);
   let returning:
@@ -417,32 +419,162 @@ export function viewer(
   window.addEventListener("resize", resize);
   resize();
   let down = new T.Vector2();
+  let pickBuildingListener:
+    | ((hit: {
+        x: number;
+        y: number;
+        z: number;
+        heightMetres: number;
+      }) => void)
+    | undefined;
+  let tour: ((time: number) => boolean) | undefined;
+  const selectionRing = new T.Mesh(
+    new T.RingGeometry(10, 12.2, 48).rotateX(-Math.PI / 2),
+    new T.MeshBasicMaterial({
+      color: 0x4be3ad,
+      transparent: true,
+      opacity: 0.9,
+      side: T.DoubleSide,
+      depthTest: false,
+    }),
+  );
+  selectionRing.renderOrder = 220;
+  selectionRing.visible = false;
+  scene.add(selectionRing);
+
+  function highlightBuilding(x?: number, z?: number, radius = 16) {
+    if (x === undefined || z === undefined) {
+      selectionRing.visible = false;
+      dirty = true;
+      return;
+    }
+    const s = Math.max(8, radius) / 11;
+    selectionRing.scale.set(s, 1, s);
+    selectionRing.position.set(x, groundHeight(x, z) + 0.6, z);
+    selectionRing.visible = true;
+    dirty = true;
+  }
+
+  function orbitAround(x: number, z: number, radius = 65, durationSec = 18) {
+    flight = undefined;
+    const baseY = groundHeight(x, z);
+    const lookTarget = new T.Vector3(x, baseY + 8, z);
+    const r = Math.max(24, Math.min(180, radius));
+    const eyeY = baseY + Math.max(20, r * 0.44);
+    const startAngle = Math.atan2(
+      camera.position.x - x,
+      camera.position.z - z,
+    );
+    const startTime = performance.now();
+    tour = (time: number) => {
+      const elapsed = (time - startTime) / 1000;
+      const t = Math.min(1, elapsed / durationSec);
+      const angle = startAngle + t * Math.PI * 2;
+      camera.position.set(
+        x + Math.sin(angle) * r,
+        eyeY,
+        z + Math.cos(angle) * r,
+      );
+      controls.target.copy(lookTarget);
+      controls.update();
+      dirty = true;
+      return t < 1;
+    };
+    dirty = true;
+  }
+
+  // Match Google Earth Web's spherical camera view (headingDeg: 0=N, 90=E; tiltDeg: 0=nadir, 90=horizon).
+  function flyToEarthView(
+    x: number,
+    z: number,
+    viewOpts: {
+      distanceMetres?: number;
+      headingDeg?: number;
+      tiltDeg?: number;
+    } = {},
+  ) {
+    tour = undefined;
+    const baseY = groundHeight(x, z);
+    const dist = Math.max(25, Math.min(2500, viewOpts.distanceMetres ?? 260));
+    const tiltRad = T.MathUtils.degToRad(
+      T.MathUtils.clamp(viewOpts.tiltDeg ?? 45, 5, 82),
+    );
+    // Heading is the direction the camera looks; eye sits opposite along -heading.
+    const headingRad = T.MathUtils.degToRad(viewOpts.headingDeg ?? 0);
+    const horiz = dist * Math.sin(tiltRad);
+    const vert = dist * Math.cos(tiltRad);
+    const endTarget = new T.Vector3(x, baseY + 4, z);
+    const endPos = new T.Vector3(
+      x - Math.sin(headingRad) * horiz,
+      Math.max(baseY + 4, baseY + vert),
+      z + Math.cos(headingRad) * horiz,
+    );
+    const duration = window.matchMedia("(prefers-reduced-motion: reduce)")
+      .matches
+      ? 0
+      : 850;
+    flight = cameraFlight(
+      camera,
+      controls,
+      { position: endPos, target: endTarget },
+      performance.now(),
+      duration,
+    );
+    dirty = true;
+  }
+
+  controls.addEventListener("start", () => {
+    tour = undefined;
+  });
+
   canvas.addEventListener("pointerdown", (e) => down.set(e.clientX, e.clientY));
   canvas.addEventListener("pointerup", (e) => {
-    if (!inspection.placing()) return;
     if (
       e.button !== 0 ||
       down.distanceTo(new T.Vector2(e.clientX, e.clientY)) > 4
     )
       return;
+    const rect = canvas.getBoundingClientRect();
     const ray = new T.Raycaster();
     ray.setFromCamera(
       new T.Vector2(
-        (e.clientX / innerWidth) * 2 - 1,
-        1 - (e.clientY / innerHeight) * 2,
+        ((e.clientX - rect.left) / rect.width) * 2 - 1,
+        1 - ((e.clientY - rect.top) / rect.height) * 2,
       ),
       camera,
     );
-    const hit = terrainMesh
-      ? ray.intersectObject(terrainMesh, false)[0]?.point
-      : ray.ray.intersectPlane(
-          new T.Plane(new T.Vector3(0, 1, 0), 0),
-          new T.Vector3(),
-        );
-    if (hit) {
-      activeRoot.worldToLocal(hit);
-      placeAt(length / 2 - hit.z, hit.x);
+    if (inspection.placing()) {
+      const hit = terrainMesh
+        ? ray.intersectObject(terrainMesh, false)[0]?.point
+        : ray.ray.intersectPlane(
+            new T.Plane(new T.Vector3(0, 1, 0), 0),
+            new T.Vector3(),
+          );
+      if (hit) {
+        activeRoot.worldToLocal(hit);
+        placeAt(length / 2 - hit.z, hit.x);
+      }
+      return;
     }
+    if (!pickBuildingListener || e.detail > 1) return;
+    const targets: T.Object3D[] = [];
+    region?.model.traverse((o) => {
+      if (o instanceof T.Mesh && o.name === "Buildings") targets.push(o);
+    });
+    world.traverse((o) => {
+      if (o instanceof T.Mesh && (o.userData.building || o.userData.roof))
+        targets.push(o);
+    });
+    if (!targets.length) return;
+    const hit = ray.intersectObjects(targets, false)[0];
+    if (!hit) return;
+    const floor = groundHeight(hit.point.x, hit.point.z);
+    pickBuildingListener({
+      x: hit.point.x,
+      y: hit.point.y,
+      z: hit.point.z,
+      heightMetres: Math.max(3, hit.point.y - floor),
+    });
   });
   // Scene surfaces replace the city within their footprints, including
   // flat demos and local terrain with a user-selected exaggeration.
@@ -462,12 +594,16 @@ export function viewer(
   function inspect(x: number, z: number, clearance?: number, from?: Pose) {
     const local = localHeight(x, z) !== undefined;
     if (!local && region && !region.contains(x, z)) return false;
-    // Large destinations such as the shopping mall need more room to reach the facade.
-    const radius = clearance === undefined ? 33 : 120;
+    // Large destinations such as the shopping mall need room to reach the nearest open street.
+    const radius = clearance === undefined ? 33 : 180;
     const buildings: T.Mesh[] = [];
+    const roads: T.Mesh[] = [];
     if (!local)
       region?.model.traverse((o) => {
-        if (o instanceof T.Mesh && o.name === "Buildings") {
+        if (
+          o instanceof T.Mesh &&
+          (o.name === "Buildings" || o.name === "Roads")
+        ) {
           const box = o.geometry.boundingBox;
           if (
             !box ||
@@ -475,8 +611,10 @@ export function viewer(
               x <= box.max.x + radius &&
               z >= box.min.z - radius &&
               z <= box.max.z + radius)
-          )
-            buildings.push(o);
+          ) {
+            if (o.name === "Buildings") buildings.push(o);
+            else roads.push(o);
+          }
         }
       });
     world.traverse((o) => {
@@ -491,6 +629,7 @@ export function viewer(
         !region || region.contains(u, v) || localHeight(u, v) !== undefined,
       clearance,
       radius,
+      roads,
     );
     if (!pose) return false;
     returning ??= {
@@ -542,6 +681,9 @@ export function viewer(
       flight = undefined;
       previousGround = groundHeight(camera.position.x, camera.position.z);
     }
+    if (tour && !tour(time)) {
+      tour = undefined;
+    }
     const animate = running && cars[0].parent === activeRoot;
     if (!dirty && !animate) {
       last = time;
@@ -567,6 +709,7 @@ export function viewer(
           s * Math.atan((surface(x, z - 1) - surface(x, z + 1)) / 2);
       });
     renderer.render(scene, camera);
+    afterRender?.(canvas);
   });
   function dispose(group: T.Group) {
     group.traverse((m) => {
@@ -620,8 +763,49 @@ export function viewer(
     camera,
     controls,
     view,
+    groundHeight,
+    highlightBuilding,
+    orbitAround,
+    flyToEarthView,
+    stopTour() {
+      tour = undefined;
+    },
+    onPickBuilding(
+      listener?: (hit: {
+        x: number;
+        y: number;
+        z: number;
+        heightMetres: number;
+      }) => void,
+    ) {
+      pickBuildingListener = listener;
+    },
     get region() {
       return region;
+    },
+    // Illustrative lighting for the scenario clock.
+    daylight(minutes?: number) {
+      const daylight =
+        minutes === undefined
+          ? 1
+          : T.MathUtils.smoothstep(
+              Math.sin((minutes / 720 - 0.5) * Math.PI),
+              -0.12,
+              0.24,
+            );
+      scene.background = new T.Color(0x172440).lerp(
+        new T.Color(0xc7e5ed),
+        daylight,
+      );
+      skyLight.color.set(0x849ae2).lerp(new T.Color(0xfffaff), daylight);
+      skyLight.intensity = 0.85 + daylight;
+      sun.intensity = 0.22 + 2.03 * daylight;
+      dirty = true;
+    },
+    // Capture before the browser discards the WebGL drawing buffer.
+    onFrame(listener?: (canvas:HTMLCanvasElement)=>void){
+      afterRender=listener;
+      dirty=true;
     },
     invalidate() {
       dirty = true;
