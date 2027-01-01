@@ -1,0 +1,517 @@
+.studying :is(#scenePanel, footer, .streetPins, .cityCrosshair, .cityCompass) {
+  display: none;
+}
+.studying header {
+  z-index: 4;
+}
+#labMap {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+}
+#cityLab {
+  position: fixed;
+  top: 86px;
+  left: 24px;
+  width: 318px;
+  max-height: calc(100dvh - 105px);
+  overflow: auto;
+  z-index: 5;
+  border-radius: 18px;
+  background: rgba(255, 255, 253, 0.94);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(20, 44, 51, 0.08);
+  padding: 17px;
+  box-shadow: 0 10px 34px #142c3324;
+  font-size: 13px;
+  font-weight: 300;
+}
+#cityLab [hidden] {
+  display: none;
+}
+.labHead,
+.labTime,
+.labTabs,
+.labCompare,
+.labEndpoints label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px;
+}
+.labHead h2 {
+  font-size: 22px;
+  font-weight: 300;
+  letter-spacing: -0.03em;
+}
+.labTabs {
+  margin: 14px 0 10px;
+  border-radius: 10px;
+  background: #ecf1ed;
+  padding: 4px;
+  gap: 0;
+}
+#cityLab button {
+  padding: 9px 6px;
+}
+.labTabs button {
+  flex: auto;
+}
+#cityLab #labClose {
+  padding: 8px 12px;
+}
+.labEndpoints label {
+  margin: 5px 0;
+  color: #007456;
+}
+#cityLab input,
+#cityLab select {
+  padding: 8px;
+  font-size: 14px;
+}
+.labEndpoints input {
+  margin: 0 0 0 6px;
+  color: #172f2a;
+}
+.labTime {
+  margin-top: 12px;
+}
+.labTime label {
+  margin: 0;
+}
+.labTime strong {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+#cityLab #labHour {
+  appearance: none;
+  height: 10px;
+  padding: 0;
+  background: linear-gradient(
+    90deg,
+    #192e57,
+    #aa7780 23%,
+    #f9c681 29%,
+    #7ccae0 48%,
+    #f8ba6b 73%,
+    #192e57 85%
+  );
+  accent-color: #006a4d;
+  cursor: pointer;
+}
+#labResults {
+  padding: 13px;
+  border-radius: 12px;
+  margin-top: 14px;
+  background: #eff5f1;
+}
+#labResults > strong {
+  font-size: 18px;
+  letter-spacing: -0.4px;
+}
+.labCompare {
+  margin: 10px 0;
+  align-items: stretch;
+  font-size: 12px;
+}
+.labCompare div {
+  flex: 1;
+  border-top: 3px solid #1663db;
+  padding-top: 6px;
+}
+.labCompare div + div {
+  border-color: #da4a0a;
+}
+.labCompare b,
+.labCompare span {
+  display: block;
+}
+.labCompare span {
+  font-weight: 700;
+  font-size: 17px;
+}
+#cityLab p {
+  font-size: 12px;
+  margin: 7px 0 0;
+}
+#cityLab a {
+  color: #007456;
+  font-size: 12px;
+}
+.labPin {
+  border-radius: 50%;
+  background: #103b34;
+  border: 2px solid white;
+  color: white;
+  text-align: center;
+  font: bold 14px/24px system-ui;
+}
+@media (max-width: 759px) {
+  #cityLab {
+    top: auto;
+    bottom: 8px;
+    left: 8px;
+    width: calc(100vw - 16px);
+    max-height: 44dvh;
+    padding: 12px;
+  }
+  #labMap .leaflet-control-zoom {
+    margin-top: 72px;
+  }
+}
+@media (max-width: 475px) {
+  header .brand {
+    font-size: 0;
+    padding: 6px;
+  }
+  header .brand svg {
+    margin: 0;
+  }
+  .worldActions button {
+    padding: 0 7px;
+  }
+}
+.labPlayback {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-variant-numeric: tabular-nums;
+}
+#cityLab #labPlay {
+  min-width: 54px;
+}
+#cityLab #labProgress {
+  accent-color: #006a4d;
+  padding: 0;
+  margin: 0;
+}
+.labCompare label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  cursor: pointer;
+}
+#cityLab .labCompare input {
+  display: inline;
+  width: 14px;
+  height: 14px;
+  accent-color: #1663db;
+  margin: 0;
+  padding: 0;
+}
+#cityLab .labCompare div + div input {
+  accent-color: #da4a0a;
+}
+#labMap {
+  background: #ecf1ed;
+}
+#labMap .leaflet-localRoads-pane {
+  pointer-events: none;
+}
+#labMap .leaflet-top.leaflet-right {
+  top: 70px;
+}
+@media (max-width: 759px) {
+  #labMap .leaflet-control-zoom {
+    margin-top: 0;
+  }
+  #labMap .leaflet-bottom {
+    bottom: calc(44dvh + 12px);
+  }
+}
+#labSettings {
+  border: 0;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+}
+#cityLab .labTabs button {
+  font-size: 12px;
+  padding: 9px 4px;
+}
+#labVariant {
+  width: 100%;
+  font-weight: 650;
+  color: #006a4d;
+}
+#cityLab #labDescription {
+  margin: 7px 0 10px;
+}
+#cityLab #labCue:not(:empty) {
+  border-left: 3px solid #00966d;
+  padding-left: 9px;
+  margin-top: 12px;
+  color: #22473f;
+}
+#cityLab .labFilm {
+  gap: 6px;
+}
+#cityLab .labFilm label:first-child {
+  flex: 2.3;
+}
+#cityLab .labFilm select {
+  font-size: 12px;
+  padding: 8px 3px;
+}
+#cityLab #labRecord {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  background: #173e38;
+  color: white;
+}
+#cityLab #labRecord::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ff725b;
+  margin-right: 7px;
+}
+#cityLab #labRecord:enabled:hover {
+  background: #00533d;
+}
+#labSettings:disabled + #labRecord {
+  background: #953d2d;
+}
+#labProfiles strong {
+  display: block;
+  margin-top: 10px;
+}
+#labResults table {
+  width: 100%;
+  font-size: 12px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  margin-top: 12px;
+}
+#labResults caption {
+  text-align: left;
+  font-weight: 700;
+  color: #006a4d;
+  padding-bottom: 5px;
+}
+#labResults :is(th, td) {
+  padding: 4px 0;
+  border-bottom: 1px solid #d4e2db;
+  text-align: right;
+}
+#labResults :is(th, td):first-child {
+  text-align: left;
+}
+
+#labManual {
+  margin-top: 10px;
+  padding: 10px;
+  background: #eef4ef;
+  border-radius: 10px;
+}
+#cityLab #labRecenter {
+  width: 100%;
+  padding: 5px;
+  color: #00694e;
+  background: white;
+}
+
+/* Gameplay speed bar inside City Lab panel */
+.labSpeedBar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 8px;
+  font-variant-numeric: tabular-nums;
+}
+#cityLab .labSpeedBar button {
+  padding: 5px 9px;
+  font-size: 12px;
+  font-weight: 400;
+  border-radius: 999px;
+}
+#labSpeedReadout {
+  min-width: 38px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 400;
+  color: #006a4d;
+}
+.labSpeedBar #labLoop {
+  margin-left: auto;
+}
+
+/* Natural language script & JSON (MCP) drawer */
+#labScriptBox textarea {
+  font-size: 12px;
+  font-weight: 300;
+  line-height: 1.45;
+  background: #f5f8f6;
+  border: 1px solid #d5e1da;
+  resize: vertical;
+  margin-top: 8px;
+}
+#labJsonConfig {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+}
+#labScriptNotice {
+  color: #006a4d;
+  font-weight: 400;
+}
+
+/* Strava-style floating gameplay HUD over the 3D city */
+#labHud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui,
+    sans-serif;
+  font-weight: 300;
+}
+#labHud[hidden] {
+  display: none;
+}
+#labHud .hudWatermark {
+  position: fixed;
+  top: 88px;
+  right: 26px;
+  font-size: 11px;
+  font-weight: 300;
+  letter-spacing: 0.1em;
+  color: rgba(255, 255, 255, 0.48);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+#labHud .hudCard {
+  position: fixed;
+  top: 110px;
+  right: 24px;
+  width: min(320px, calc(100vw - 380px));
+  padding: 13px 16px;
+  border-radius: 16px;
+  background: rgba(10, 20, 18, 0.5);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  box-shadow: 0 10px 30px rgba(8, 22, 18, 0.24);
+}
+#labHud .hudCard[hidden] {
+  display: none;
+}
+#labHud .hudEyebrow {
+  font-size: 10px;
+  font-weight: 300;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: rgba(148, 240, 205, 0.92);
+}
+#labHud .hudRoute {
+  font-size: 16px;
+  font-weight: 300;
+  margin-top: 2px;
+  letter-spacing: -0.01em;
+}
+#labHud .hudStats {
+  display: flex;
+  gap: 14px;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+#labHud .hudStat {
+  min-width: 0;
+}
+#labHud .hudStat span {
+  display: block;
+  font-size: 9px;
+  font-weight: 300;
+  letter-spacing: 0.12em;
+  color: rgba(255, 255, 255, 0.6);
+}
+#labHud .hudStat strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+#labHud .hudStat.accent strong {
+  color: #4be3ad;
+}
+#labHud .hudCaption {
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 12px;
+  font-weight: 300;
+  color: rgba(255, 255, 255, 0.9);
+  line-height: 1.45;
+}
+#labHud .hudDock {
+  position: fixed;
+  bottom: 22px;
+  left: max(50%, 365px);
+  transform: translateX(-50%);
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 11px;
+  border-radius: 999px;
+  background: rgba(10, 20, 18, 0.58);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #fff;
+  box-shadow: 0 12px 32px rgba(8, 22, 18, 0.28);
+}
+#labHud .hudDock button {
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.92);
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 300;
+}
+#labHud .hudDock button:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+#labHud .hudDock .hudPlay {
+  background: #4be3ad;
+  color: #08241b;
+  font-weight: 400;
+  padding: 5px 13px;
+}
+#labHud .hudSpeeds {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 2px;
+  border-radius: 999px;
+}
+#labHud .hudSpeeds button {
+  background: transparent;
+  padding: 4px 7px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+#labHud .hudSpeedPill[aria-pressed="true"] {
+  background: rgba(255, 255, 255, 0.92);
+  color: #08241b;
+  font-weight: 400;
+}
+#labHud .hudClock {
+  font-size: 11px;
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.78);
+  padding: 0 4px;
+}
+@media (max-width: 900px) {
+  #labHud .hudCard,
+  #labHud .hudDock {
+    display: none;
+  }
+}
