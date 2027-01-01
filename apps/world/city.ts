@@ -249,7 +249,7 @@ export async function connectCity(
         : name;
     if (views.has(label)) continue;
     views.set(label, [x, region.height(x, z), z, 140]);
-    pois.set(label, osm);
+    if (osm) pois.set(label, osm);
     destinations.append(new Option(label, viewKey(label)));
   }
   select.append(destinations);
