@@ -1944,6 +1944,12 @@
       "osm": "node/11935877966"
     },
     {
+      "name": "National Open University of Nigeria, Akure",
+      "kind": "university",
+      "lat": 7.2132383,
+      "lng": 5.1757695
+    },
+    {
       "name": "NEPA Ultra Modern Market",
       "kind": "mall",
       "lat": 7.2452863,
