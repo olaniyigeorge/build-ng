@@ -1,0 +1,29 @@
+{
+  "origin": "Benin Garage",
+  "destination": "Akure Shopping Mall",
+  "input": {
+    "experience": "parks",
+    "from": {
+      "lat": 7.274837,
+      "lng": 5.244901,
+      "osm": "node/3651962628"
+    },
+    "to": {
+      "lat": 7.2364706,
+      "lng": 5.2143689,
+      "osm": "way/837683775"
+    },
+    "departure": 450,
+    "localLimit": 15,
+    "children": 30,
+    "seats": 18,
+    "service": {
+      "name": "Minibus",
+      "seats": 14,
+      "interval": 15,
+      "managedInterval": 10,
+      "boarding": 4,
+      "bayBoarding": 2
+    }
+  }
+}
