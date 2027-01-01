@@ -156,7 +156,8 @@ export function areaGroup(area: Area, height = relief(area)) {
     );
     mesh.castShadow = mesh.receiveShadow = true;
     mesh.userData.area = true;
-    mesh.userData.roof = color === 0xb16a50;
+    mesh.userData.building = color === palette.building;
+    mesh.userData.roof = color === 0xb16a50 || color === palette.wall;
     root.add(mesh);
   }
   return root;
