@@ -1,0 +1,172 @@
+{
+  "distance": {
+    "title": "Distance",
+    "description": "Compare driving and walking across Akure.",
+    "script": [
+      {
+        "at": 0,
+        "text": "Leaving {from} for {to}."
+      },
+      {
+        "at": 0.35,
+        "text": "The pins are {direct} apart in a straight line. Follow the roads to see the detour."
+      },
+      {
+        "at": 0.85,
+        "text": "At {to}, compare the estimated drive and walk times."
+      }
+    ]
+  },
+  "transport": {
+    "title": "Local speed limit",
+    "description": "Test a speed limit on neighbourhood streets while main roads keep their usual modelled speeds.",
+    "script": [
+      {
+        "at": 0,
+        "text": "Start at {from}. The blue route uses the baseline speeds."
+      },
+      {
+        "at": 0.32,
+        "text": "On the orange route, the local limit is {limit} km/h. Drivers can switch roads."
+      },
+      {
+        "at": 0.8,
+        "text": "Estimated effect on the trip to {to} · {summary}."
+      }
+    ]
+  },
+  "parks": {
+    "title": "Managed motor parks",
+    "origin": "Benin Garage",
+    "description": "Compare street boarding with managed bays at a mapped stop. Each service is hypothetical.",
+    "services": [
+      {
+        "name": "Minibus",
+        "seats": 14,
+        "interval": 15,
+        "managedInterval": 10,
+        "boarding": 4,
+        "bayBoarding": 2,
+        "description": "Compare a minibus queue with a timed departure from a marked bay."
+      },
+      {
+        "name": "Shared taxi",
+        "seats": 4,
+        "interval": 10,
+        "managedInterval": 6,
+        "boarding": 3,
+        "bayBoarding": 1,
+        "description": "Test a shared taxi rank with a dedicated passenger queue."
+      },
+      {
+        "name": "Tricycle",
+        "seats": 3,
+        "interval": 6,
+        "managedInterval": 4,
+        "boarding": 2,
+        "bayBoarding": 1,
+        "description": "Compare kerbside tricycle pickups with a short loading line inside the park."
+      },
+      {
+        "name": "Motorcycle taxi",
+        "seats": 1,
+        "interval": 4,
+        "managedInterval": 3,
+        "boarding": 1,
+        "bayBoarding": 0.5,
+        "description": "Move single-passenger pickups to a designated motorcycle stand."
+      },
+      {
+        "name": "City bus",
+        "seats": 40,
+        "interval": 30,
+        "managedInterval": 15,
+        "boarding": 5,
+        "bayBoarding": 3,
+        "description": "Test a larger bus with scheduled boarding at a dedicated platform."
+      }
+    ],
+    "script": [
+      {
+        "at": 0,
+        "text": "{service} at {from}. Compare roadside loading with scheduled departures from a bay."
+      },
+      {
+        "at": 0.28,
+        "text": "Moving boarding into the park frees {kerbBefore} kerb vehicle-minutes per hour in this model."
+      },
+      {
+        "at": 0.62,
+        "text": "The proposed timetable offers {seatsAfter} passenger seats per hour."
+      },
+      {
+        "at": 0.88,
+        "text": "Trip to {to} including the wait · {summary}."
+      }
+    ]
+  },
+  "school": {
+    "title": "School shuttle",
+    "destination": "Oyemekun Grammar School",
+    "description": "Compare a walking group with a limited-seat shuttle for the 08:00 bell.",
+    "script": [
+      {
+        "at": 0,
+        "text": "At {from}, the shuttle takes five minutes to board."
+      },
+      {
+        "at": 0.4,
+        "text": "Children without a seat walk to {to}."
+      },
+      {
+        "at": 0.8,
+        "text": "Modelled on-time arrivals · {summary}."
+      }
+    ]
+  },
+  "health": {
+    "title": "Healthcare access",
+    "destination": "First Mercy Specialist Hospital",
+    "description": "Compare travel to a mapped facility and explore an example staffing plan. Staffing is hypothetical and independent of the route.",
+    "staffing": {
+      "doctors": 2,
+      "nurses": 4,
+      "hours": 8,
+      "plannedDoctors": 3,
+      "plannedNurses": 6
+    },
+    "profiles": [
+      {
+        "name": "Dr A. Example",
+        "role": "Doctor",
+        "specialty": "Family medicine",
+        "programme": "Medicine and surgery",
+        "cohort": 2017,
+        "contribution": "Mentors new graduates during outpatient rotations."
+      },
+      {
+        "name": "N. Example",
+        "role": "Nurse",
+        "specialty": "Community nursing",
+        "programme": "Nursing science",
+        "cohort": 2020,
+        "contribution": "Coordinates alumni outreach and student placements."
+      }
+    ],
+    "script": [
+      {
+        "at": 0,
+        "text": "From {from}, compare a drive with a walk to {to}."
+      },
+      {
+        "at": 0.33,
+        "text": "The example shift changes from {hoursBefore} to {hoursAfter} staff-hours. Travel times stay the same."
+      },
+      {
+        "at": 0.82,
+        "text": "The pin represents {to}. Opening hours and available care are unverified."
+      }
+    ],
+    "profilesAreFictional": true
+  }
+}
