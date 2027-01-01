@@ -1,0 +1,214 @@
+{
+  "properties": [
+    {
+      "id": "akure-shopping-mall",
+      "name": "Akure Shopping Mall",
+      "category": "commercial",
+      "status": "developed",
+      "location": {
+        "lat": 7.2364706,
+        "lng": 5.2143689,
+        "address": "Igbatoro Road, Akure, Ondo State",
+        "osm": "way/837683775",
+        "radiusMetres": 95
+      },
+      "summary": "Major commercial retail complex along Igbatoro Road featuring anchor retail stores, cinema halls, banking lounges, and surface parking.",
+      "specs": {
+        "floors": 2,
+        "heightMetres": 12,
+        "floorAreaSqm": 12800,
+        "hours": "09:00 – 21:00"
+      },
+      "assets": [
+        {
+          "id": "mall-around-video",
+          "kind": "video-around",
+          "title": "Approach & Surround Flyover",
+          "url": "/films/distance.mp4",
+          "poster": "/films/distance.jpg",
+          "durationSeconds": 15,
+          "description": "3D corridor approach along Igbatoro Road arriving at Akure Shopping Mall."
+        },
+        {
+          "id": "mall-corridor-speed",
+          "kind": "video-around",
+          "title": "Local Corridor Access Tour",
+          "url": "/films/transport.mp4",
+          "poster": "/films/transport.jpg",
+          "durationSeconds": 15,
+          "description": "Surrounding street access and neighbourhood speed-limit arrival."
+        },
+        {
+          "id": "mall-osm",
+          "kind": "link",
+          "title": "OpenStreetMap Footprint",
+          "url": "https://www.openstreetmap.org/way/837683775",
+          "description": "Verified georeferenced footprint (way/837683775)."
+        }
+      ],
+      "tags": ["retail", "anchor", "igbatoro-road"]
+    },
+    {
+      "id": "benin-garage",
+      "name": "Benin Garage Motor Park",
+      "category": "transport",
+      "status": "developed",
+      "location": {
+        "lat": 7.274837,
+        "lng": 5.244901,
+        "address": "Owo–Benin Express Axis, Akure",
+        "osm": "node/3651962628",
+        "radiusMetres": 90
+      },
+      "summary": "Regional intercity and intracity transit interchange with proposed dedicated boarding bays and scheduled minibus timetable.",
+      "specs": {
+        "floors": 1,
+        "heightMetres": 5.5,
+        "capacity": "84 seats/hr (managed bay model)",
+        "hours": "05:30 – 21:00"
+      },
+      "assets": [
+        {
+          "id": "parks-around-video",
+          "kind": "video-around",
+          "title": "Managed Motor Park Surround Tour",
+          "url": "/films/parks.mp4",
+          "poster": "/films/parks.jpg",
+          "durationSeconds": 30,
+          "description": "Aerial corridor flight comparing roadside boarding with dedicated bays."
+        },
+        {
+          "id": "parks-osm",
+          "kind": "link",
+          "title": "OpenStreetMap Transit Node",
+          "url": "https://www.openstreetmap.org/node/3651962628"
+        }
+      ],
+      "tags": ["transit", "motor-park", "corridor"]
+    },
+    {
+      "id": "oyemekun-grammar-school",
+      "name": "Oyemekun Grammar School",
+      "category": "education",
+      "status": "developed",
+      "location": {
+        "lat": 7.2610519,
+        "lng": 5.1775813,
+        "address": "Oyemekun Road, Akure",
+        "osm": "way/482169558",
+        "radiusMetres": 110
+      },
+      "summary": "Historic secondary school campus on Oyemekun Road with classroom blocks, assembly grounds, and morning shuttle catchment corridor.",
+      "specs": {
+        "floors": 2,
+        "heightMetres": 8,
+        "hours": "07:30 – 15:00"
+      },
+      "assets": [
+        {
+          "id": "school-around-video",
+          "kind": "video-around",
+          "title": "Morning Bell Campus Approach",
+          "url": "/films/school.mp4",
+          "poster": "/films/school.jpg",
+          "durationSeconds": 15,
+          "description": "Flyover along the student walk and shuttle approach before 08:00."
+        },
+        {
+          "id": "school-osm",
+          "kind": "link",
+          "title": "OpenStreetMap Campus Record",
+          "url": "https://www.openstreetmap.org/way/482169558"
+        }
+      ],
+      "tags": ["education", "campus", "shuttle"]
+    },
+    {
+      "id": "first-mercy-specialist-hospital",
+      "name": "First Mercy Specialist Hospital",
+      "category": "healthcare",
+      "status": "developed",
+      "location": {
+        "lat": 7.253726,
+        "lng": 5.1827651,
+        "address": "Oba Adesida / Hospital Axis, Akure",
+        "radiusMetres": 85
+      },
+      "summary": "Mapped healthcare facility serving central Akure neighbourhoods; explore emergency access routes and shift capacity models.",
+      "specs": {
+        "floors": 2,
+        "heightMetres": 9,
+        "capacity": "Illustrative 72 staff-hrs/shift plan"
+      },
+      "assets": [
+        {
+          "id": "health-around-video",
+          "kind": "video-around",
+          "title": "Hospital Corridor Access Flyover",
+          "url": "/films/health.mp4",
+          "poster": "/films/health.jpg",
+          "durationSeconds": 15,
+          "description": "Drive and walk access overview arriving at First Mercy Specialist Hospital."
+        }
+      ],
+      "tags": ["healthcare", "clinic", "access"]
+    },
+    {
+      "id": "akure-central-mosque",
+      "name": "Akure Central Mosque",
+      "category": "civic",
+      "status": "developed",
+      "location": {
+        "lat": 7.2537145,
+        "lng": 5.1958958,
+        "address": "Oba Adesida Road / Oja Oba, Akure",
+        "radiusMetres": 75
+      },
+      "summary": "Iconic civic landmark at the heart of Akure city centre beside Oja Oba and Oba Adesida Road.",
+      "specs": {
+        "floors": 2,
+        "heightMetres": 16
+      },
+      "assets": [
+        {
+          "id": "mosque-around-video",
+          "kind": "video-around",
+          "title": "City Centre Corridor Flyover",
+          "url": "/films/distance.mp4",
+          "poster": "/films/distance.jpg",
+          "durationSeconds": 15,
+          "description": "Central Akure road corridor flyover."
+        }
+      ],
+      "tags": ["landmark", "civic", "city-centre"]
+    },
+    {
+      "id": "national-open-university-akure",
+      "name": "National Open University of Nigeria (Akure)",
+      "category": "education",
+      "status": "developed",
+      "location": {
+        "lat": 7.21323828,
+        "lng": 5.1757695,
+        "address": "Oda / Igbatoro–Ondo Axis, Akure, Ondo State",
+        "radiusMetres": 110
+      },
+      "summary": "National Open University of Nigeria (NOUN) Akure Study Centre campus. Use 3D Tour Around to orbit the campus in 3D or attach interior/exterior walkthrough videos.",
+      "specs": {
+        "floors": 2,
+        "heightMetres": 9,
+        "hours": "08:00 – 16:00"
+      },
+      "assets": [
+        {
+          "id": "noun-akure-earth",
+          "kind": "link",
+          "title": "Google Earth 3D Campus View",
+          "url": "https://earth.google.com/web/search/Akure/@7.21323828,5.1757695,0.00007864a,364.745738d,35y,69.1776773h,59.74459475t,360r",
+          "description": "Original Google Earth oblique 3D reference angle."
+        }
+      ],
+      "tags": ["university", "noun", "education", "campus"]
+    }
+  ]
+}
