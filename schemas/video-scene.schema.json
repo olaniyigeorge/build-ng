@@ -1,0 +1,198 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://build-ng.dev/schemas/video-scene.schema.json",
+  "title": "BuildNG Video-to-Scene Reconstruction Manifest",
+  "description": "Structured real-world video analysis, environmental measurements, and georeferenced 3D scene observations used to synthesize an accurate BuildNG scene.",
+  "type": "object",
+  "required": [
+    "version",
+    "source",
+    "location",
+    "environment",
+    "scene",
+    "frames"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "const": "1.0" },
+    "source": {
+      "type": "object",
+      "required": ["filename", "kind"],
+      "additionalProperties": false,
+      "properties": {
+        "filename": { "type": "string", "minLength": 1 },
+        "kind": {
+          "type": "string",
+          "enum": ["social-media", "street-walkthrough", "drone", "reference-zip", "browser-upload"]
+        },
+        "url": { "type": "string" },
+        "durationSeconds": { "type": "number", "minimum": 0 },
+        "width": { "type": "integer", "minimum": 0 },
+        "height": { "type": "integer", "minimum": 0 },
+        "fps": { "type": "number", "minimum": 0 },
+        "recordedAt": { "type": "string" },
+        "gpsSource": {
+          "type": "string",
+          "enum": ["exif", "reference-zip", "user-pin", "place-lookup"]
+        }
+      }
+    },
+    "location": {
+      "type": "object",
+      "required": ["name", "zone", "state", "city", "lat", "lng"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "zone": {
+          "type": "string",
+          "enum": [
+            "north-central",
+            "north-east",
+            "north-west",
+            "south-east",
+            "south-south",
+            "south-west",
+            "global"
+          ]
+        },
+        "state": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "lat": { "type": "number", "minimum": -90, "maximum": 90 },
+        "lng": { "type": "number", "minimum": -180, "maximum": 180 },
+        "altMeters": { "type": "number" },
+        "bearingDeg": { "type": "number", "minimum": 0, "maximum": 360 }
+      }
+    },
+    "environment": {
+      "type": "object",
+      "required": ["timeOfDay", "daylightMinutes", "surface", "canopyDensity", "urbanDensity"],
+      "additionalProperties": false,
+      "properties": {
+        "timeOfDay": {
+          "type": "string",
+          "enum": ["dawn", "morning", "midday", "afternoon", "dusk", "night"]
+        },
+        "daylightMinutes": { "type": "integer", "minimum": 0, "maximum": 1439 },
+        "surface": { "type": "string", "enum": ["asphalt", "interlock", "laterite", "concrete"] },
+        "canopyDensity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "urbanDensity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "avgBrightness": { "type": "number", "minimum": 0, "maximum": 1 },
+        "warmth": { "type": "number", "minimum": -1, "maximum": 1 },
+        "weather": { "type": "string", "enum": ["clear", "overcast", "rain"] }
+      }
+    },
+    "scene": {
+      "type": "object",
+      "required": ["layoutType", "corridorLengthMetres", "corridorWidthMetres", "roadWidthMetres"],
+      "additionalProperties": false,
+      "properties": {
+        "layoutType": { "type": "string", "enum": ["area", "street"] },
+        "corridorLengthMetres": { "type": "number", "minimum": 40, "maximum": 1200 },
+        "corridorWidthMetres": { "type": "number", "minimum": 40, "maximum": 1200 },
+        "roadWidthMetres": { "type": "number", "minimum": 4, "maximum": 30 },
+        "hasSidewalk": { "type": "boolean" },
+        "hasDrainage": { "type": "boolean" },
+        "buildings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["side", "alongMetres", "widthMetres", "depthMetres", "heightMetres"],
+            "additionalProperties": false,
+            "properties": {
+              "label": { "type": "string" },
+              "side": { "type": "string", "enum": ["left", "right"] },
+              "alongMetres": { "type": "number" },
+              "setbackMetres": { "type": "number", "minimum": 1, "maximum": 80 },
+              "widthMetres": { "type": "number", "minimum": 3, "maximum": 120 },
+              "depthMetres": { "type": "number", "minimum": 3, "maximum": 120 },
+              "heightMetres": { "type": "number", "minimum": 2.5, "maximum": 120 },
+              "kind": { "type": "string", "enum": ["shop", "house", "building", "kiosk"] }
+            }
+          }
+        },
+        "trees": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["side", "alongMetres"],
+            "additionalProperties": false,
+            "properties": {
+              "side": { "type": "string", "enum": ["left", "right"] },
+              "alongMetres": { "type": "number" },
+              "offsetMetres": { "type": "number", "minimum": 1, "maximum": 80 }
+            }
+          }
+        },
+        "lights": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["side", "alongMetres"],
+            "additionalProperties": false,
+            "properties": {
+              "side": { "type": "string", "enum": ["left", "right"] },
+              "alongMetres": { "type": "number" }
+            }
+          }
+        },
+        "walls": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["side", "startMetres", "endMetres"],
+            "additionalProperties": false,
+            "properties": {
+              "side": { "type": "string", "enum": ["left", "right"] },
+              "startMetres": { "type": "number" },
+              "endMetres": { "type": "number" },
+              "setbackMetres": { "type": "number", "minimum": 1, "maximum": 80 }
+            }
+          }
+        },
+        "pois": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "x", "z"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string" },
+              "x": { "type": "number" },
+              "z": { "type": "number" }
+            }
+          }
+        },
+        "notes": { "type": "string", "maxLength": 500 }
+      }
+    },
+    "frames": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["index", "timeSeconds"],
+        "additionalProperties": false,
+        "properties": {
+          "index": { "type": "integer", "minimum": 0 },
+          "timeSeconds": { "type": "number", "minimum": 0 },
+          "path": { "type": "string" },
+          "brightness": { "type": "number", "minimum": 0, "maximum": 1 },
+          "greenRatio": { "type": "number", "minimum": 0, "maximum": 1 },
+          "skyRatio": { "type": "number", "minimum": 0, "maximum": 1 },
+          "warmth": { "type": "number", "minimum": -1, "maximum": 1 },
+          "motionScore": { "type": "number", "minimum": 0, "maximum": 1 }
+        }
+      }
+    },
+    "photogrammetry": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contactSheet": { "type": "string" },
+        "framesDir": { "type": "string" },
+        "colmapCommand": { "type": "string" },
+        "splatCommand": { "type": "string" }
+      }
+    }
+  }
+}
